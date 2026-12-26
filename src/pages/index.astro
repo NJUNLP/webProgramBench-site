@@ -1,0 +1,443 @@
+---
+import ArrowDown from '@lucide/astro/icons/arrow-down';
+import FileText from '@lucide/astro/icons/file-text';
+import GitBranch from '@lucide/astro/icons/git-branch';
+import Play from '@lucide/astro/icons/play';
+import X from '@lucide/astro/icons/x';
+import Globe from '@lucide/astro/icons/globe';
+import Layers from '@lucide/astro/icons/layers';
+import ListChecks from '@lucide/astro/icons/list-checks';
+import ScanLine from '@lucide/astro/icons/scan-line';
+import Layout from '../layouts/Layout.astro';
+import News from '../components/News.astro';
+import Walkthrough from '../components/Walkthrough.astro';
+import Results from '../components/Results';
+import Citation from '../components/Citation.astro';
+import report from '../data/analysis.json';
+
+const { meta } = report;
+const stats = [
+  { icon: Globe, number: meta.sites, label: 'Websites' },
+  { icon: Layers, number: report.models.length, label: 'Models' },
+  { icon: ListChecks, number: meta.validatedTests, label: 'Validated tests' },
+  { icon: ScanLine, number: meta.requiredAssertions, label: 'Assertions' },
+];
+---
+
+<Layout>
+  <div class="hero">
+    <div class="wrap split">
+      <div>
+        <h1 class="wordmark">
+          <span>web</span>ProgramBench
+        </h1>
+        <div class="description">
+          <h2>Can Coding Agents Reconstruct Live Applications from Scratch via Black-Box Interaction?</h2>
+          <p>
+            Agents explore a live website without access to its source code, then build a deployable
+            replica. Hidden tests check the interface, service logic, and stored data together.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="#results">
+              Leaderboard <ArrowDown size={17} />
+            </a>
+            <button class="btn" type="button" id="watch-intro" aria-haspopup="dialog" aria-controls="intro">
+              <Play size={16} fill="currentColor" /> Watch intro
+            </button>
+            <a class="btn" href="https://openreview.net/forum?id=RKsIvqqtT8" target="_blank" rel="noopener noreferrer">
+              <FileText size={17} /> Paper
+            </a>
+            <a class="btn" href="https://github.com/NJUNLP/webProgramBench-opensource" target="_blank" rel="noopener noreferrer">
+              <GitBranch size={17} /> GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="visual">
+        <Walkthrough />
+      </div>
+    </div>
+  </div>
+  <dialog id="intro" aria-label="webProgramBench introduction">
+    <div class="video-heading">
+      <span class="wordmark">
+        <span>web</span>ProgramBench
+      </span>
+      <button class="btn" type="button" autofocus>
+        <X size={17} /> Exit video
+      </button>
+    </div>
+    <video
+      src={import.meta.env.BASE_URL + '/intro.mp4'}
+      controls
+      playsinline
+      preload="none"
+      width="1920"
+      height="1080"
+      aria-label="Introduction to webProgramBench"
+    ></video>
+  </dialog>
+  <div class="below-hero">
+    <div class="stats">
+      <div class="wrap">
+        {stats.map(({ icon: Icon, number, label }) => (
+          <div class="stat">
+            <Icon size={25} stroke-width={1.7} />
+            <div>
+              <b>{number.toLocaleString('en-US')}</b>
+              <span>{label}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="wrap">
+      <News />
+      <Results client:load />
+      <Citation />
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>('#watch-intro')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#intro')!;
+  const exit = dialog.querySelector('button')!;
+  const video = dialog.querySelector('video')!;
+  const title = document.querySelector<HTMLElement>('.hero h1')!;
+  const videoTitle = dialog.querySelector<HTMLElement>('.wordmark')!;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let motions: Animation[] = [];
+  let closing = false;
+
+  function enter() {
+    dialog.showModal();
+    // Start with the click so browsers can play the original audio.
+    video.play().catch(() => {
+      // Native playback controls remain available if autoplay is blocked.
+      if (dialog.open && !closing) video.focus();
+    });
+    if (reduced.matches) return;
+    const from = title.getBoundingClientRect();
+    const to = videoTitle.getBoundingClientRect();
+    const start = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`;
+    function move(element: Element, frames: Keyframe[], duration: number, delay = 0) {
+      motions.push(
+        element.animate(frames, {
+          duration,
+          delay,
+          fill: 'both',
+          easing: 'cubic-bezier(.4, 0, .18, 1)',
+        }),
+      );
+    }
+    // Keep layout and scroll position intact while the page clears the stage.
+    move(
+      document.querySelector('header')!,
+      [
+        { transform: 'none', opacity: 1 },
+        { transform: 'translateY(-100vh)', opacity: 0 },
+      ],
+      420,
+    );
+    move(
+      document.querySelector('.description')!,
+      [
+        { transform: 'none', opacity: 1 },
+        { transform: 'translateY(-36px)', opacity: 0 },
+      ],
+      210,
+    );
+    move(
+      document.querySelector('.visual')!,
+      [
+        { transform: 'none', opacity: 1 },
+        { transform: 'translateX(16%) scale(.72)', opacity: 0 },
+      ],
+      220,
+    );
+    move(
+      document.querySelector('.below-hero')!,
+      [
+        { transform: 'none', opacity: 1 },
+        { transform: 'translateY(100vh)', opacity: 1 },
+      ],
+      480,
+    );
+    move(videoTitle, [{ transform: start }, { transform: 'none' }], 510);
+    move(
+      video,
+      [
+        { transform: 'translateY(20px) scale(.94)', opacity: 0 },
+        { transform: 'none', opacity: 1 },
+      ],
+      340,
+      190,
+    );
+    move(exit, [{ opacity: 0 }, { opacity: 1 }], 200, 200);
+  }
+
+  async function leave() {
+    if (!dialog.open || closing) return;
+    closing = true;
+    video.pause();
+    if (!reduced.matches) {
+      for (const animation of motions) animation.reverse();
+      await Promise.allSettled(motions.map((animation) => animation.finished));
+    }
+    for (const animation of motions) animation.cancel();
+    motions = [];
+    dialog.close();
+    video.currentTime = 0;
+    trigger.focus({ preventScroll: true });
+    closing = false;
+  }
+  trigger.addEventListener('click', enter);
+  exit.addEventListener('click', leave);
+  video.addEventListener('ended', leave);
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    leave();
+  });
+</script>
+
+<style>
+  :global(html:has(#intro[open])) {
+    overflow: hidden;
+  }
+  :global(body:has(#intro[open]) header),
+  :global(body:has(#intro[open]) footer),
+  .hero:has(+ dialog[open]) :is(h1, .description, .visual),
+  dialog[open] + .below-hero {
+    opacity: 0;
+  }
+  dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(1180px, 92vw, (100dvh - 92px) * 16 / 9);
+    max-width: none;
+    max-height: none;
+    border: 0;
+    height: 100dvh;
+    padding: 54px 0 0;
+    background: transparent;
+    color: var(--ink);
+    overflow: visible;
+  }
+  dialog[open] {
+    display: flex;
+    align-items: center;
+  }
+  dialog::backdrop {
+    background: transparent;
+  }
+  .video-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: absolute;
+    inset: clamp(10px, 3.2dvh, 28px) 0 auto;
+  }
+  .video-heading .wordmark {
+    font-size: clamp(1rem, 3vw, 1.65rem);
+    transform-origin: top left;
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: #10131a;
+    border-radius: 14px;
+    box-shadow:
+      0 14px 48px #121d351c,
+      0 0 0 1px #121d3510;
+  }
+  @media (max-width: 500px), (max-height: 480px) {
+    .video-heading .btn {
+      padding-inline: 8px;
+      font-size: 0.8rem;
+      min-height: 34px;
+      gap: 5px;
+    }
+    dialog {
+      padding-top: 42px;
+      width: min(92vw, (100dvh - 68px) * 16 / 9);
+    }
+    video {
+      border-radius: 8px;
+    }
+  }
+  .hero {
+    --accent: #6944af;
+    --line: #cbbce4;
+    --wash: #ffffffc9;
+    --muted: #534969;
+    position: relative;
+    isolation: isolate;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse at 76% 44%, #d9c7fa 0%, transparent 58%),
+      linear-gradient(115deg, #faf7ff, #ede6fc 62%, #f4eeff);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero::before {
+      transition: opacity 290ms ease;
+    }
+  }
+  .hero:has(+ dialog[open])::before {
+    opacity: 0;
+  }
+  .actions .primary:hover {
+    background: #52328e;
+  }
+  .actions .btn:not(.primary) {
+    border-color: #d7cbe9;
+    color: #40296a;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 3%;
+    align-items: center;
+    padding-block: clamp(32px, 3.3vw, 52px);
+  }
+  h1 {
+    width: fit-content;
+    font-size: min(5.02vw, 65px);
+    margin: 0 0 18px;
+  }
+  h2 {
+    font-size: clamp(1.15rem, 1.65vw, 1.39rem);
+    color: #1f1722;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.017em;
+    max-width: 25em;
+    text-wrap: balance;
+  }
+  p {
+    max-width: 57ch;
+    font-size: 1.025rem;
+    line-height: 1.65;
+    margin-top: 14px;
+  }
+  .description {
+    container-type: inline-size;
+  }
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 26px;
+    flex-wrap: wrap;
+  }
+  .actions .btn {
+    min-height: 44px;
+    padding-inline: 15px;
+    font-weight: 600;
+  }
+  @container (max-width: 530px) {
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 155px));
+    }
+  }
+  .stats {
+    border-block: 1px solid var(--line);
+  }
+  .stats .wrap {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding-block: 24px;
+  }
+  .stat {
+    color: #2d6999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 17px;
+  }
+  .stat:nth-child(2) {
+    color: #a0569c;
+  }
+  .stat:nth-child(3) {
+    color: #1b796c;
+  }
+  .stat:nth-child(4) {
+    color: #b36b22;
+  }
+  .stat + .stat {
+    border-left: 1px solid var(--line);
+  }
+  .stat b {
+    display: block;
+    color: var(--ink);
+    font-size: 1.65rem;
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+  }
+  .stat span {
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  @media (max-width: 830px) {
+    .split {
+      grid-template-columns: 1fr;
+      text-align: center;
+      gap: 20px;
+    }
+    .actions {
+      justify-content: center;
+    }
+    h1 {
+      margin-inline: auto;
+      font-size: min(9.6vw, 3.6rem);
+    }
+    p,
+    h2 {
+      margin-inline: auto;
+    }
+    .visual {
+      width: min(100%, 510px);
+      margin: auto;
+    }
+    .stat {
+      gap: 10px;
+    }
+  }
+  @media (max-width: 620px) {
+    .stats .wrap {
+      grid-template-columns: 1fr 1fr;
+      row-gap: 20px;
+    }
+    .stat + .stat:nth-child(3) {
+      border-left: 0;
+    }
+    .stat b {
+      font-size: 1.4rem;
+    }
+    .stat div {
+      width: 105px;
+    }
+    .stat span {
+      font-size: 0.8rem;
+    }
+    .actions .btn {
+      font-size: 0.8rem;
+      min-height: 40px;
+      padding-inline: 11px;
+    }
+    p {
+      font-size: 0.94rem;
+    }
+    .split {
+      padding-bottom: 22px;
+    }
+  }
+</style>

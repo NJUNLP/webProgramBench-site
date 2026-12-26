@@ -1,0 +1,219 @@
+---
+import '@fontsource-variable/inter/index.css';
+import '@fontsource-variable/jetbrains-mono/index.css';
+import '../styles/global.css';
+import ArrowUp from '@lucide/astro/icons/arrow-up';
+import Menu from '@lucide/astro/icons/menu';
+import Quote from '@lucide/astro/icons/quote';
+
+const links = [
+  ['news', 'News'],
+  ['results', 'Leaderboard'],
+  ['heatmap', 'Heatmap'],
+  ['sites', 'Websites'],
+];
+const icon = `${import.meta.env.BASE_URL}/brand/njunlp.svg`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore webProgramBench. Compare coding agents across live web applications with tests of the interface, service logic, and persistent data."
+    />
+    <link
+      rel="preload"
+      href={import.meta.env.BASE_URL + '/fonts/SpaceGrotesk-700.woff2'}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link rel="icon" href={icon} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <title>webProgramBench — Evaluating full-stack web reconstruction</title>
+  </head>
+  <body id="top">
+    <a class="skip" href="#results">
+      Skip to results
+    </a>
+    <header>
+      <div class="wrap header-inner">
+        <a href="#top" class="brand">
+          <span class="wordmark">
+            <span>web</span>ProgramBench
+          </span>
+        </a>
+        <nav id="sections" aria-label="Sections">
+          {links.map(([id, label]) => (
+            <a href={'#' + id}>{label}</a>
+          ))}
+        </nav>
+        <a href="#citation" class="btn cite">
+          <Quote size={15} /> Cite
+        </a>
+        <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="sections">
+          <Menu />
+        </button>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <a href="#top" class="brand">
+          <span class="wordmark">
+            <span>web</span>ProgramBench
+          </span>
+        </a>
+        <a href="#top">
+          Back to top <ArrowUp size={16} />
+        </a>
+      </div>
+    </footer>
+    <script>
+      const menu = document.querySelector('#menu')!;
+      const nav = document.querySelector('#sections')!;
+      function toggle(open: boolean) {
+        menu.setAttribute('aria-expanded', String(open));
+        nav.classList.toggle('open', open);
+      }
+      menu.addEventListener('click', () => toggle(!nav.classList.contains('open')));
+      document.addEventListener('click', (e) => {
+        if (!menu.contains(e.target as Node)) toggle(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && nav.classList.contains('open')) {
+          toggle(false);
+          (menu as HTMLButtonElement).focus();
+        }
+      });
+      const links = Array.from(nav.querySelectorAll('a'));
+      function markSection() {
+        const current = links.findLast(
+          (link) => document.querySelector(link.hash)!.getBoundingClientRect().top <= 130,
+        );
+        for (const link of links) {
+          if (current === link) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      }
+      markSection();
+      document.addEventListener('scroll', markSection, { passive: true });
+    </script>
+  </body>
+</html>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #fffffffa;
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner,
+  footer .wrap,
+  nav,
+  .brand,
+  footer a {
+    display: flex;
+    align-items: center;
+  }
+  .header-inner,
+  footer .wrap {
+    justify-content: space-between;
+    height: 72px;
+    gap: 24px;
+  }
+  .brand {
+    gap: 9px;
+    font-size: 22px;
+    font-weight: 750;
+    letter-spacing: -0.048em;
+  }
+  nav {
+    gap: clamp(18px, 2.4vw, 40px);
+    margin-left: auto;
+    margin-right: 15px;
+  }
+  nav a,
+  footer a {
+    color: var(--muted);
+    font-weight: 550;
+    font-size: 0.89rem;
+    gap: 6px;
+  }
+  nav a:hover,
+  nav a[aria-current],
+  footer a:hover {
+    color: var(--accent);
+  }
+  .cite {
+    min-height: 36px;
+    padding-inline: 16px;
+  }
+  #menu {
+    display: none;
+    color: inherit;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+  }
+  footer {
+    margin-top: 72px;
+    border-top: 1px solid var(--line);
+  }
+  footer .wrap {
+    height: 92px;
+  }
+  footer .brand {
+    color: var(--ink);
+    font-size: 16px;
+  }
+  .skip:not(:focus) {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  @media (max-width: 870px) {
+    .header-inner {
+      gap: 14px;
+      height: 62px;
+    }
+    .brand {
+      font-size: 19px;
+      gap: 5px;
+    }
+    .cite {
+      margin-left: auto;
+      font-size: 13px;
+      padding-inline: 10px;
+    }
+    #menu {
+      display: grid;
+    }
+    nav {
+      display: none;
+      position: absolute;
+      inset: 100% 0 auto;
+      margin: 0;
+      padding: 20px 5%;
+      background: white;
+      box-shadow: 0 12px 20px #22204411;
+    }
+    nav.open {
+      display: grid;
+    }
+  }
+  @media (max-width: 390px) {
+    .header-inner {
+      gap: 6px;
+    }
+    .cite :global(svg) {
+      display: none;
+    }
+  }
+</style>

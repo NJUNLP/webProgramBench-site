@@ -1,0 +1,68 @@
+---
+import Copy from '@lucide/astro/icons/copy';
+import { paper } from '../data/analysis.json';
+---
+
+<section class="section" id="citation">
+  <div class="heading">
+    <h2>Citation</h2>
+    <button class="btn" id="copy">
+      <Copy size={15} />
+      <span aria-live="polite">Copy BibTeX</span>
+    </button>
+  </div>
+  <h3>{paper.title}</h3>
+  <p>{paper.authors}</p>
+  <p class="note">
+    {paper.affiliations} · {paper.date}
+  </p>
+  <p class="contact">
+    {paper.contact.split(', ').map((email) => (
+      <a href={'mailto:' + email}>{email}</a>
+    ))}
+  </p>
+  <pre id="bib" tabindex="0">{paper.bibtex}</pre>
+</section>
+<script>
+  const copy = document.querySelector('#copy')!;
+  const label = copy.querySelector('span')!;
+  const bib = document.getElementById('bib')!;
+  let reset: number;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(bib.textContent!);
+      label.textContent = 'Copied';
+    } catch {
+      window.getSelection()?.selectAllChildren(bib);
+      label.textContent = 'Selected for copying';
+    }
+    clearTimeout(reset);
+    reset = window.setTimeout(() => (label.textContent = 'Copy BibTeX'), 2500);
+  });
+</script>
+<style>
+  p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-top: 6px;
+  }
+  .contact {
+    display: flex;
+    gap: 6px 20px;
+    flex-wrap: wrap;
+    color: var(--accent);
+    font-size: 0.84rem;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  pre {
+    margin-top: 18px;
+    font: 0.82rem/1.8 var(--mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 22px;
+    background: var(--wash);
+    border-radius: 12px;
+  }
+</style>

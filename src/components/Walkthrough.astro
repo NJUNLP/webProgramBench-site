@@ -1,0 +1,219 @@
+---
+import Pause from '@lucide/astro/icons/pause';
+import Play from '@lucide/astro/icons/play';
+import Next from '@lucide/astro/icons/skip-forward';
+import Chevron from '@lucide/astro/icons/chevron-down';
+import { cases } from '../lib/walkthrough/cases';
+import { meta, sites } from '../data/analysis.json';
+---
+
+<figure
+  data-examples={JSON.stringify(cases)}
+  data-sites={JSON.stringify(sites.map((s) => s.slug))}
+  data-validated={meta.validatedTests}
+>
+  <canvas id="walkthrough" width="1280" height="960" role="img" aria-label="Three layers of a website test">
+    Each test checks the browser interface, HTTP requests and database state.
+  </canvas>
+  <figcaption>
+    <button id="playback" type="button" aria-label="Play animation" aria-controls="walkthrough">
+      <Play size={15} class="play" fill="currentColor" />
+      <Pause size={15} class="pause" fill="currentColor" />
+    </button>
+    <div class="track">
+      <div></div>
+    </div>
+    <label>
+      <span id="action"></span>
+      <Chevron size={15} />
+      <select aria-label="Choose a test" aria-controls="walkthrough">
+        {cases.map(({ slug, name, action }) => (
+          <option value={slug}>
+            {name} · {action}
+          </option>
+        ))}
+      </select>
+    </label>
+    <button id="next-example" type="button" aria-label="Next test" aria-controls="walkthrough">
+      <Next size={15} fill="currentColor" />
+    </button>
+  </figcaption>
+</figure>
+
+<script>
+  import { scene, enter, duration } from '../lib/walkthrough/scene';
+  import type { Example } from '../lib/walkthrough/cases';
+  const canvas = document.querySelector<HTMLCanvasElement>('#walkthrough')!;
+  const figure = canvas.closest('figure')!;
+  const examples: Example[] = JSON.parse(figure.dataset.examples!);
+  const render = scene(canvas, JSON.parse(figure.dataset.sites!), Number(figure.dataset.validated));
+  const control = figure.querySelector<HTMLButtonElement>('#playback')!;
+  const select = figure.querySelector('select')!;
+  const intro = document.querySelector<HTMLDialogElement>('#intro');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const progress = figure.querySelector<HTMLElement>('.track div')!;
+  const action = figure.querySelector<HTMLElement>('#action')!;
+  let current: Example;
+  let remaining: Example[] = [];
+  let playing = !motion.matches,
+    visible = false;
+  let frame = 0,
+    last = 0,
+    seconds = playing ? enter : enter + 8;
+
+  function choose(example?: Example) {
+    if (!remaining.length) remaining = [...examples];
+    const available = remaining.filter((x) => x !== current);
+    current = example ?? available[Math.floor(Math.random() * available.length)];
+    remaining = remaining.filter((x) => x !== current);
+    select.value = current.slug;
+    action.textContent = current.name + ' · ' + current.action;
+    const checks = current.scores
+      .map(
+        ({ passed, total }, i) =>
+          passed + ' of ' + total + ' ' + ['interface', 'service', 'persistence'][i] + ' checks',
+      )
+      .join(', ');
+    canvas.setAttribute(
+      'aria-label',
+      current.source + ' · ' + action.textContent + '. Passed ' + checks + '.',
+    );
+  }
+  function paint() {
+    render(current, seconds);
+    progress.style.transform = 'scaleX(' + seconds / duration + ')';
+  }
+  function tick(now: number) {
+    frame = requestAnimationFrame(tick);
+    if (now - last < 1000 / 30 - 1) return;
+    seconds += (now - last) / 1000;
+    last = now;
+    if (seconds >= duration) {
+      seconds %= duration;
+      choose();
+    }
+    paint();
+  }
+  function update() {
+    cancelAnimationFrame(frame);
+    control.classList.toggle('playing', playing);
+    control.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
+    if (playing && visible && !document.hidden && !intro?.open) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+  function jump(example?: Example) {
+    choose(example);
+    seconds = playing ? enter : enter + 8;
+    paint();
+  }
+  choose();
+  paint();
+  document.fonts.ready.then(paint);
+  control.addEventListener('click', () => {
+    playing = !playing;
+    update();
+  });
+  figure.querySelector('#next-example')!.addEventListener('click', () => jump());
+  select.addEventListener('change', () => jump(examples.find((x) => x.slug === select.value)));
+  motion.addEventListener('change', () => {
+    playing = !motion.matches;
+    if (!playing) {
+      seconds = enter + 8;
+      paint();
+    }
+    update();
+  });
+  document.addEventListener('visibilitychange', update);
+  intro?.addEventListener('toggle', update);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    update();
+  }).observe(canvas);
+</script>
+
+<style>
+  figure {
+    min-width: 0;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 4%;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 550;
+  }
+  label,
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  label {
+    position: relative;
+    min-width: 0;
+  }
+  #action {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  label:focus-within {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+  }
+  button {
+    justify-content: center;
+    flex: none;
+    border: 0;
+    border-radius: 50%;
+    background: var(--wash);
+    width: 32px;
+    height: 32px;
+  }
+  button:not(.playing) :global(.pause),
+  button.playing :global(.play) {
+    display: none;
+  }
+  button:hover,
+  label:hover {
+    color: var(--accent);
+  }
+  .track {
+    flex: 1;
+    background: var(--line);
+    height: 2px;
+    min-width: 20px;
+  }
+  .track div {
+    height: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  @media (max-width: 430px) {
+    figcaption {
+      padding: 0;
+      gap: 6px;
+      font-size: 0.72rem;
+    }
+    .track {
+      min-width: 0;
+    }
+  }
+</style>

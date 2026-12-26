@@ -1,0 +1,76 @@
+---
+import Megaphone from '@lucide/astro/icons/megaphone';
+---
+
+<section id="news" aria-labelledby="news-title">
+  <h2 id="news-title">
+    <Megaphone size={20} stroke-width={1.8} aria-hidden="true" />
+    News
+  </h2>
+  <ul>
+    <li>
+      <time datetime="2026-12-17">Dec 17, 2026</time>
+      <span>webProgramBench has been accepted at <strong>ICLR 2027</strong>!</span>
+    </li>
+  </ul>
+</section>
+
+<style>
+  section {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    margin-top: 30px;
+    padding: 17px 22px;
+    border-radius: 12px;
+    background: #f4f8fc;
+  }
+  h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 1.1rem;
+    letter-spacing: -0.025em;
+  }
+  h2 :global(svg),
+  strong {
+    color: var(--accent);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid #cbd9e7;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding-left: 26px;
+    font-size: 0.95rem;
+  }
+  li + li {
+    margin-top: 12px;
+  }
+  time {
+    color: var(--muted);
+    font: 500 0.8rem var(--mono);
+    white-space: nowrap;
+  }
+  @media (max-width: 700px) {
+    section {
+      display: block;
+      padding: 16px;
+      margin-top: 22px;
+    }
+    ul {
+      border: 0;
+      margin-top: 8px;
+    }
+    li {
+      display: grid;
+      padding: 0;
+      gap: 4px;
+      font-size: 0.9rem;
+    }
+  }
+</style>

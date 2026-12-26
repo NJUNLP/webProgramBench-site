@@ -1,0 +1,418 @@
+{
+  "groups": {
+    "Knowledge & Publishing": {
+      "heading": "Knowledge\n& Publishing",
+      "border": "#5688c2",
+      "fill": "#edf3fc",
+      "sites": [
+        "haven",
+        "benotes",
+        "whoami",
+        "ckan",
+        "kolibri",
+        "sulu",
+        "docspell"
+      ]
+    },
+    "Media & Collections": {
+      "heading": "Media\n& Collections",
+      "border": "#2895a6",
+      "fill": "#e7f6f8",
+      "sites": [
+        "booklogr",
+        "filmcase",
+        "wallabag",
+        "airsonic-advanced",
+        "pinepods",
+        "immich"
+      ]
+    },
+    "Community & Communication": {
+      "heading": "Community &\nCommunication",
+      "border": "#ce7946",
+      "fill": "#fcf0e7",
+      "sites": [
+        "postmill",
+        "keila",
+        "wedding",
+        "freescout",
+        "homeland",
+        "misago"
+      ]
+    },
+    "Work & Productivity": {
+      "heading": "Work\n& Productivity",
+      "border": "#489c79",
+      "fill": "#eaf6f0",
+      "sites": [
+        "booking-calendar",
+        "hours",
+        "baserow",
+        "opnform",
+        "plane",
+        "redmine",
+        "taskview",
+        "vikunja"
+      ]
+    },
+    "Finance & Commerce": {
+      "heading": "Finance\n& Commerce",
+      "border": "#b39431",
+      "fill": "#fcf7e2",
+      "sites": [
+        "ihatemoney",
+        "bagisto",
+        "crater",
+        "ghostfolio",
+        "greaterwms",
+        "invoiceshelf",
+        "securo",
+        "sylius"
+      ]
+    },
+    "Technical & Operations": {
+      "heading": "Technical\n& Operations",
+      "border": "#c76873",
+      "fill": "#fceef0",
+      "sites": [
+        "onlinejudge",
+        "heimdall",
+        "cachet",
+        "odd-platform",
+        "openobserve"
+      ]
+    }
+  },
+  "languages": [
+    {
+      "name": "CSS",
+      "icon": "css",
+      "color": "#663399"
+    },
+    {
+      "name": "JavaScript",
+      "icon": "javascript",
+      "color": "#F7DF1E"
+    },
+    {
+      "name": "HTML",
+      "icon": "html5",
+      "color": "#E34F26"
+    },
+    {
+      "name": "PHP",
+      "icon": "php",
+      "color": "#777BB4"
+    },
+    {
+      "name": "Python",
+      "icon": "python",
+      "color": "#3776AB"
+    },
+    {
+      "name": "TypeScript",
+      "icon": "typescript",
+      "color": "#3178C6"
+    },
+    {
+      "name": "Vue",
+      "icon": "vuedotjs",
+      "color": "#4FC08D"
+    },
+    {
+      "name": "Ruby",
+      "icon": "ruby",
+      "color": "#CC342D"
+    },
+    {
+      "name": "Go",
+      "icon": "go",
+      "color": "#00ADD8"
+    },
+    {
+      "name": "Java",
+      "icon": "java"
+    },
+    {
+      "name": "Rust",
+      "icon": "rust",
+      "color": "#000000"
+    },
+    {
+      "name": "C",
+      "icon": "c",
+      "color": "#A8B9CC"
+    },
+    {
+      "name": "Elixir",
+      "icon": "elixir",
+      "color": "#4B275F"
+    },
+    {
+      "name": "Elm",
+      "icon": "elm",
+      "color": "#1293D8"
+    },
+    {
+      "name": "Scala",
+      "icon": "scala",
+      "color": "#DC322F"
+    },
+    {
+      "name": "Svelte",
+      "icon": "svelte",
+      "color": "#FF3E00"
+    }
+  ],
+  "bytes": {
+    "haven": {
+      "Ruby": 202341,
+      "HTML": 41970,
+      "CSS": 13368,
+      "JavaScript": 799
+    },
+    "benotes": {
+      "PHP": 267312,
+      "Vue": 144231,
+      "JavaScript": 52826,
+      "HTML": 15260,
+      "CSS": 12253
+    },
+    "whoami": {
+      "Ruby": 274199,
+      "HTML": 149933,
+      "CSS": 13908,
+      "JavaScript": 4961
+    },
+    "ckan": {
+      "CSS": 683141,
+      "HTML": 453728,
+      "JavaScript": 280256,
+      "Python": 2376004
+    },
+    "kolibri": {
+      "CSS": 62808,
+      "HTML": 16735,
+      "JavaScript": 1767449,
+      "Python": 2869061,
+      "Vue": 3446858
+    },
+    "sulu": {
+      "CSS": 200135,
+      "JavaScript": 2039281,
+      "PHP": 5276667
+    },
+    "docspell": {
+      "CSS": 15849,
+      "Elm": 2369717,
+      "HTML": 5360,
+      "Java": 108927,
+      "JavaScript": 6036,
+      "Scala": 2010949
+    },
+    "booklogr": {
+      "JavaScript": 308822,
+      "Python": 140006,
+      "HTML": 2568,
+      "TypeScript": 490,
+      "CSS": 424
+    },
+    "filmcase": {
+      "Python": 2039659,
+      "HTML": 537190,
+      "JavaScript": 269091,
+      "CSS": 39837
+    },
+    "wallabag": {
+      "PHP": 1931131,
+      "CSS": 37320,
+      "JavaScript": 27762
+    },
+    "airsonic-advanced": {
+      "CSS": 87683,
+      "HTML": 106,
+      "Java": 2495315,
+      "JavaScript": 62085
+    },
+    "pinepods": {
+      "CSS": 309670,
+      "Go": 288926,
+      "HTML": 2100,
+      "JavaScript": 4509,
+      "Python": 279770,
+      "Rust": 5009388
+    },
+    "immich": {
+      "CSS": 4466,
+      "HTML": 4941,
+      "JavaScript": 10481,
+      "Python": 138123,
+      "Svelte": 1421110,
+      "TypeScript": 2883571
+    },
+    "postmill": {
+      "PHP": 1861323,
+      "CSS": 64283,
+      "JavaScript": 39472
+    },
+    "keila": {
+      "Elixir": 1304089,
+      "HTML": 318654,
+      "JavaScript": 133351,
+      "CSS": 26464
+    },
+    "wedding": {
+      "Ruby": 70498,
+      "HTML": 26825,
+      "CSS": 4362,
+      "JavaScript": 1712
+    },
+    "freescout": {
+      "PHP": 5461295,
+      "Vue": 563
+    },
+    "homeland": {
+      "CSS": 82107,
+      "HTML": 183957,
+      "JavaScript": 200322,
+      "Ruby": 298548
+    },
+    "misago": {
+      "CSS": 162324,
+      "HTML": 360484,
+      "JavaScript": 1433892,
+      "Python": 1490086
+    },
+    "booking-calendar": {
+      "PHP": 247260,
+      "JavaScript": 8404,
+      "CSS": 5393
+    },
+    "hours": {
+      "Ruby": 219913,
+      "CSS": 52886,
+      "HTML": 49907,
+      "JavaScript": 8959
+    },
+    "baserow": {
+      "CSS": 586389,
+      "HTML": 144009,
+      "JavaScript": 3484324,
+      "Python": 13393232,
+      "TypeScript": 17118,
+      "Vue": 4595821
+    },
+    "opnform": {
+      "JavaScript": 6023,
+      "PHP": 2557890,
+      "TypeScript": 12396,
+      "Vue": 1927200
+    },
+    "plane": {
+      "CSS": 116001,
+      "HTML": 347697,
+      "Python": 3449629,
+      "TypeScript": 12238753
+    },
+    "redmine": {
+      "CSS": 160216,
+      "HTML": 1089196,
+      "JavaScript": 281024,
+      "Python": 9165,
+      "Ruby": 2231068
+    },
+    "taskview": {
+      "CSS": 3093,
+      "HTML": 368654,
+      "JavaScript": 4422,
+      "TypeScript": 2428800,
+      "Vue": 782899
+    },
+    "vikunja": {
+      "CSS": 35467,
+      "Go": 3386650,
+      "HTML": 1971,
+      "JavaScript": 5835,
+      "TypeScript": 604659,
+      "Vue": 1087928
+    },
+    "ihatemoney": {
+      "Python": 375371,
+      "HTML": 66999,
+      "CSS": 28536,
+      "JavaScript": 11205
+    },
+    "bagisto": {
+      "CSS": 34938,
+      "JavaScript": 81096,
+      "PHP": 21117214
+    },
+    "crater": {
+      "JavaScript": 268781,
+      "PHP": 1225176,
+      "Vue": 1358887
+    },
+    "ghostfolio": {
+      "CSS": 83002,
+      "HTML": 792066,
+      "JavaScript": 3696,
+      "TypeScript": 2435531
+    },
+    "greaterwms": {
+      "CSS": 2655,
+      "HTML": 876,
+      "JavaScript": 333231,
+      "Python": 793267,
+      "Vue": 969977
+    },
+    "invoiceshelf": {
+      "HTML": 750,
+      "PHP": 2509789,
+      "TypeScript": 543393,
+      "Vue": 1703800
+    },
+    "securo": {
+      "CSS": 6422,
+      "HTML": 928,
+      "Python": 2661345,
+      "TypeScript": 2469529
+    },
+    "sylius": {
+      "CSS": 62608,
+      "JavaScript": 47238,
+      "PHP": 5701295
+    },
+    "onlinejudge": {
+      "Python": 404636,
+      "Vue": 290026,
+      "JavaScript": 119958,
+      "Go": 16327,
+      "PHP": 9962,
+      "CSS": 6122,
+      "HTML": 3040,
+      "C": 124
+    },
+    "heimdall": {
+      "PHP": 1684514,
+      "CSS": 23062,
+      "JavaScript": 11693
+    },
+    "cachet": {
+      "PHP": 79537
+    },
+    "odd-platform": {
+      "CSS": 29795,
+      "HTML": 3982,
+      "Java": 2419612,
+      "TypeScript": 1999306
+    },
+    "openobserve": {
+      "CSS": 277389,
+      "HTML": 52132,
+      "JavaScript": 81342,
+      "Rust": 30184569,
+      "TypeScript": 9542653,
+      "Vue": 18119286
+    }
+  }
+}
