@@ -1,27 +1,27 @@
-import { postmillCase, sites } from '../../data/analysis.json';
+import { models, postmillCase, sites } from '../../data/analysis.json';
 
-// Golden evaluations. Each tuple holds the Dashboard group, EFG node and
-// passing UI, network and database check counts from score.json, in order.
-const golden = [
-  ['immich', 'Favorite a photo', 1, 72, 5, 23, 6],
-  ['bagisto', 'Apply a coupon', 5, 43, 14, 18, 16],
-  ['baserow', 'Delete a row', 7, 50, 7, 7, 18],
-  ['ckan', 'Unfollow a dataset', 2, 57, 9, 12, 6],
-  ['freescout', 'Send a message', 1, 9, 12, 20, 19],
-  ['ghostfolio', 'Add to watchlist', 2, 6, 9, 11, 3],
-  ['invoiceshelf', 'Clone an invoice', 1, 6, 8, 28, 53],
-  ['redmine', 'Watch an issue', 1, 39, 4, 14, 5],
-  ['vikunja', 'Add a task', 1, 8, 7, 56, 21],
+// Main evaluation runs. After the model, Dashboard group and EFG node,
+// each pair is [passed, total] from score.json for UI, network and database.
+const evaluations = [
+  ['immich', 'Favorite a photo', 'deepseek-v4.1-flash', 1, 72, [4, 5], [23, 23], [6, 6]],
+  ['bagisto', 'Apply a coupon', 'gpt-6.1-sol', 5, 43, [11, 14], [11, 18], [0, 16]],
+  ['baserow', 'Delete a row', 'gemini-4-neon', 7, 50, [3, 7], [0, 7], [1, 18]],
+  ['ckan', 'Follow a group', 'claude-opus-5', 4, 51, [5, 5], [13, 13], [6, 6]],
+  ['freescout', 'Send a message', 'gpt-6.1-sol', 2, 3, [9, 9], [12, 12], [21, 21]],
+  ['ghostfolio', 'Add to watchlist', 'deepseek-v4.1-flash', 9, 5, [15, 19], [0, 10], [0, 10]],
+  ['invoiceshelf', 'Clone an invoice', 'gpt-6.3-astra', 1, 6, [7, 8], [25, 28], [53, 53]],
+  ['redmine', 'Watch an issue', 'gpt-6.3-astra', 1, 39, [4, 4], [7, 14], [5, 5]],
+  ['vikunja', 'Add a task', 'claude-opus-5', 1, 8, [7, 7], [42, 56], [20, 21]],
 ] as const;
 const comment = postmillCase.chain.find((node) => node.id === 'E000020')!;
 
 export const cases = [
-  ...golden.map(([slug, action, group, node, ui, network, database]) => ({
+  ...evaluations.map(([slug, action, model, group, node, ...layers]) => ({
     slug,
     action,
-    source: 'Reference',
+    source: models.find((item) => item.id === model)!.label,
     id: 'G' + group + ' · E' + String(node).padStart(6, '0'),
-    scores: [ui, network, database].map((total) => ({ passed: total, total })),
+    scores: layers.map(([passed, total]) => ({ passed, total })),
   })),
   {
     slug: 'postmill' as const,

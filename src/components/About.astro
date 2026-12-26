@@ -1,0 +1,507 @@
+---
+import Plus from '@lucide/astro/icons/plus';
+import { meta } from '../data/analysis.json';
+import Play from '@lucide/astro/icons/play';
+import X from '@lucide/astro/icons/x';
+
+const questions = [
+  {
+    id: 'contracts',
+    question: 'What does the agent know before it starts?',
+    answer:
+      'The agent gets a short task description, the live website, and two contracts. One lists HTTP methods and paths. The other lists database tables, columns, data types, and primary keys. These tell the agent where the evaluator will look. The agent still has to discover how the application handles permissions, validates input, and updates records.',
+  },
+  {
+    id: 'internet',
+    question: 'Can the agent use the internet?',
+    answer:
+      'Yes. The agent can install dependencies, read documentation, and fetch assets. A separate blocklist for each task restricts access to repositories and downloads that distribute the original application’s source code.',
+  },
+  {
+    id: 'appearance',
+    question: 'Does the replica have to look exactly like the original?',
+    answer:
+      'No. Interface checks focus on what a user can do and see. A bookmark button can look different, for example, but the user must be able to save a comment and find it in their bookmarks. The benchmark does not score pixel similarity.',
+  },
+  {
+    id: 'test-construction',
+    question: 'How are the hidden tests built?',
+    answer:
+      'During benchmark construction, coding agents analyze the original code to identify behaviors and their prerequisites. They put the actions in order, write executable checks, and run them on the original website. After each round they investigate failures and revise the tests. Only tests that pass on the reference website enter the benchmark.',
+  },
+  {
+    id: 'dependencies',
+    question: 'If one test fails, can the next one still run?',
+    answer:
+      'Yes. In one Postmill run, the comment appeared on screen but failed a service check and a database check. The evaluator still had the comment’s ID, so it could try to bookmark it. A dependent test is skipped only when a required value is unavailable.',
+  },
+  {
+    id: 'partial-credit',
+    question: 'Why can the cross-layer score be higher than the pass rate?',
+    answer:
+      'Pass rate counts a test only when every required check passes. The cross-layer score gives partial credit. For each test, we calculate the fraction of checks passed in each applicable layer and average those fractions. This gives each layer equal weight, even when one has many more checks.',
+  },
+  {
+    id: 'ranking',
+    question: 'Do websites with more tests count more on the leaderboard?',
+    answer:
+      'No. We compute each website’s score first, then take the mean across the selected websites. A site with 50 tests has the same weight as one with 500. A website counts as solved at a 100% pass rate and almost solved at 95% or higher. Solved websites count in both columns.',
+  },
+];
+---
+
+<div id="intro" class="section">
+  <section id="about" aria-labelledby="about-title">
+    <h2 id="about-title">
+      About{' '}
+      <span class="wordmark">
+        <span>web</span>ProgramBench
+      </span>
+    </h2>
+    <div class="copy">
+      <p>
+        In webProgramBench, a coding agent gets a working website and has to build a deployable replica from
+        scratch. It can explore the site in a browser and inspect network traffic. The original source code,
+        live database, and hidden tests stay out of reach.
+      </p>
+      <p>
+        We start the replica in a clean environment and run a sequence of actions. On a discussion site, for
+        example, a user might create a forum, publish a post, add a comment, and bookmark it. Each action
+        builds on what happened earlier.
+      </p>
+      <p>
+        We check what the user sees, what the server sends and receives, and what changes in the database.
+        Across <a href="#sites">{meta.sites} websites</a>, the benchmark includes{' '}
+        <strong>{meta.validatedTests.toLocaleString('en-US')} validated tests</strong>.
+      </p>
+    </div>
+  </section>
+
+  <div class="player">
+    <div class="player-heading">
+      <h2>Introduction</h2>
+      <button type="button" class="btn" id="exit-intro">
+        <X size={16} aria-hidden="true" /> Exit video
+      </button>
+    </div>
+    <div class="screen">
+      <button
+        id="intro-preview"
+        type="button"
+        aria-label="Play introduction to webProgramBench"
+        aria-controls="intro-video"
+      >
+        <img
+          src={import.meta.env.BASE_URL + '/intro-poster.png'}
+          alt=""
+          width="720"
+          height="405"
+          loading="lazy"
+        />
+        <span>
+          <Play size={23} fill="currentColor" aria-hidden="true" />
+        </span>
+      </button>
+      <video
+        id="intro-video"
+        src={import.meta.env.BASE_URL + '/intro.mp4'}
+        controls
+        playsinline
+        preload="none"
+        width="1920"
+        height="1080"
+        aria-label="Introduction to webProgramBench"
+      ></video>
+    </div>
+  </div>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">FAQ</h2>
+    <div class="questions">
+      {questions.map(({ id, question, answer }) => (
+        <details id={'faq-' + id}>
+          <summary>
+            {question}
+            <Plus size={19} aria-hidden="true" />
+          </summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</div>
+
+<script>
+  const intro = document.querySelector<HTMLElement>('#intro')!;
+  const banner = document.querySelector<HTMLButtonElement>('#watch-intro')!;
+  const preview = intro.querySelector<HTMLButtonElement>('#intro-preview')!;
+  const video = intro.querySelector('video')!;
+  const exit = intro.querySelector<HTMLButtonElement>('#exit-intro')!;
+  const screen = intro.querySelector<HTMLElement>('.screen')!;
+  const sections = intro.querySelectorAll('section');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function changeLayout(expanded: boolean) {
+    const before = screen.getBoundingClientRect();
+    for (const element of [screen, ...sections]) {
+      for (const animation of element.getAnimations()) animation.cancel();
+    }
+    const fromBanner = before.top > innerHeight;
+    intro.classList.toggle('watching', expanded);
+    banner.setAttribute('aria-expanded', String(expanded));
+    if (reduced.matches) return;
+
+    const after = screen.getBoundingClientRect();
+    const options = {
+      duration: 520,
+      delay: fromBanner && expanded ? 480 : 0,
+      easing: 'cubic-bezier(.2, .75, .22, 1)',
+      fill: 'backwards' as const,
+    };
+    screen.animate(
+      [
+        {
+          transform: `translate(${before.left - after.left}px, ${before.top - after.top}px) scale(${before.width / after.width})`,
+        },
+        { transform: 'none' },
+      ],
+      options,
+    );
+    for (const section of sections) {
+      section.animate(
+        [
+          { transform: expanded ? 'translateX(56px)' : 'translateX(-28px)', opacity: 0 },
+          { transform: 'none', opacity: 1 },
+        ],
+        options,
+      );
+    }
+  }
+
+  function watch() {
+    if (!intro.classList.contains('watching')) changeLayout(true);
+    intro.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'instant' : 'smooth' });
+    video.focus({ preventScroll: true });
+    // Start playback in the click handler so browsers allow sound.
+    if (video.paused)
+      video.play().catch(() => {
+        if (intro.classList.contains('watching')) video.focus({ preventScroll: true });
+      });
+  }
+
+  banner.addEventListener('click', watch);
+  preview.addEventListener('click', watch);
+  exit.addEventListener('click', () => {
+    video.pause();
+    video.currentTime = 0;
+    changeLayout(false);
+    preview.focus({ preventScroll: true });
+  });
+</script>
+
+<style>
+  #intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    grid-template-areas: 'about player' 'faq faq';
+    column-gap: clamp(28px, 5vw, 70px);
+    row-gap: clamp(46px, 5.5vw, 84px);
+    align-items: start;
+  }
+  #about {
+    grid-area: about;
+  }
+  #faq {
+    grid-area: faq;
+  }
+  h2 {
+    margin-bottom: 20px;
+  }
+  .player {
+    grid-area: player;
+    min-width: 0;
+    align-self: center;
+  }
+  .player-heading,
+  video {
+    display: none;
+  }
+  #exit-intro {
+    font-size: 0.85rem;
+    min-height: 36px;
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  .screen {
+    position: relative;
+    aspect-ratio: 16/9;
+    transform-origin: top left;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px #21163317;
+    background: #110f1b;
+  }
+  #intro-preview,
+  #intro-preview img,
+  video {
+    width: 100%;
+    height: 100%;
+  }
+  #intro-preview {
+    display: grid;
+    place-items: center;
+    border: 0;
+    padding: 0;
+    background: #110f1b;
+  }
+  #intro-preview img {
+    position: absolute;
+    inset: 0;
+    opacity: 0.89;
+  }
+  #intro-preview span {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: clamp(48px, 4.2vw, 64px);
+    aspect-ratio: 1;
+    padding-left: 3px;
+    border: 2px solid #ffffffde;
+    border-radius: 50%;
+    color: white;
+    background: #6334aeea;
+    box-shadow: 0 4px 20px #160b3670;
+  }
+  #intro-preview:is(:hover, :focus-visible) span {
+    background: #532394;
+    transform: scale(1.08);
+  }
+  .screen:has(:focus-visible) {
+    outline: 3px solid #8c68c9;
+    outline-offset: 3px;
+  }
+  #intro.watching {
+    width: min(94vw, 1600px);
+    margin-inline: calc(50% - min(47vw, 800px));
+    grid-template-columns: minmax(315px, 31%) minmax(0, 1fr);
+    grid-template-rows: fit-content(66%) minmax(0, 1fr);
+    grid-template-areas: 'about player' 'faq player';
+    gap: 24px clamp(22px, 3vw, 48px);
+    height: clamp(430px, 100dvh - 125px, 780px);
+    align-items: stretch;
+  }
+  .watching #about {
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 10px;
+  }
+  .watching h2 {
+    font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+    margin-bottom: 12px;
+  }
+  .watching .copy p,
+  .watching details p {
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+  .watching .copy p + p {
+    margin-top: 10px;
+  }
+  .watching #faq {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .watching .questions {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding-right: 10px;
+  }
+  .watching summary {
+    font-size: 0.875rem;
+    padding: 12px 0;
+  }
+  .watching .player {
+    align-self: start;
+  }
+  .watching .player-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .watching .player-heading h2 {
+    font-size: 1.07rem;
+    margin: 0;
+  }
+  .watching #intro-preview {
+    display: none;
+  }
+  .watching video {
+    display: block;
+  }
+  .watching .screen {
+    margin-inline: auto;
+    max-height: min(730px, 100dvh - 175px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #intro-preview span {
+      transition:
+        transform 0.2s,
+        background 0.2s;
+    }
+  }
+  p {
+    font-size: 0.96rem;
+    line-height: 1.7;
+  }
+  .copy p + p {
+    margin-top: 14px;
+  }
+  .copy a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  details {
+    border-top: 1px solid var(--line);
+  }
+  details:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 17px 0;
+    list-style: none;
+    font-weight: 580;
+    letter-spacing: -0.012em;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover,
+  details[open] summary {
+    color: #654393;
+  }
+  summary :global(svg) {
+    flex: none;
+    color: #7252a1;
+  }
+  details[open] summary :global(svg) {
+    transform: rotate(45deg);
+  }
+  details p {
+    max-width: 88ch;
+    padding: 0 20px 20px 0;
+  }
+
+  @media (min-width: 881px) and (max-height: 700px) {
+    .watching .copy p {
+      font-size: 0.825rem;
+      line-height: 1.45;
+    }
+    .watching .copy p + p {
+      margin-top: 6px;
+    }
+  }
+  @media (max-width: 880px) {
+    #intro {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'about' 'player' 'faq';
+      row-gap: 24px;
+    }
+    #intro.watching {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+      grid-template-areas: 'player' 'about' 'faq';
+      height: auto;
+      width: auto;
+      margin-inline: 0;
+    }
+    .watching .player {
+      position: sticky;
+      top: 62px;
+      z-index: 2;
+      padding-bottom: 12px;
+      background: white;
+    }
+    .watching .screen {
+      max-height: 40dvh;
+    }
+    .watching #about,
+    .watching #faq {
+      scroll-margin-top: min(52vw + 50px, 40dvh + 50px);
+    }
+    .watching .questions {
+      max-height: 45dvh;
+    }
+    .watching #about,
+    .watching .questions {
+      padding-right: 0;
+    }
+  }
+  @media (min-width: 700px) and (max-height: 520px) {
+    #intro.watching {
+      width: 100%;
+      margin-inline: 0;
+      grid-template-columns: minmax(240px, 34%) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas: 'about player' 'faq player';
+      height: max(220px, 100dvh - 108px);
+      gap: 10px 18px;
+    }
+    .watching .player {
+      position: static;
+      padding: 0;
+    }
+    .watching .player-heading {
+      margin-bottom: 6px;
+    }
+    .watching .screen {
+      max-height: max(178px, 100dvh - 150px);
+    }
+    .watching h2 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+    .watching #about,
+    .watching #faq {
+      scroll-margin-top: 0;
+    }
+  }
+  @media (max-width: 600px) {
+    p,
+    summary {
+      font-size: 0.9rem;
+    }
+    h2 {
+      font-size: clamp(1.3rem, 6.3vw, 1.65rem);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    summary {
+      transition: color 160ms;
+    }
+    summary :global(svg) {
+      transition: transform 220ms var(--ease-out);
+    }
+    details[open] p {
+      animation: fade-in 240ms ease-out;
+    }
+    @supports (interpolate-size: allow-keywords) {
+      details::details-content {
+        interpolate-size: allow-keywords;
+        height: 0;
+        overflow: clip;
+        transition: height 250ms var(--ease-out), content-visibility 250ms allow-discrete;
+      }
+      details[open]::details-content {
+        height: auto;
+      }
+    }
+  }
+</style>

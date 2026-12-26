@@ -4,7 +4,7 @@ import { windows } from './windows';
 
 export function scene(canvas: HTMLCanvasElement, slugs: string[], validated: number) {
   const p = paint(canvas.getContext('2d')!);
-  const { c, ink, muted, line, ease, group, box, dot, path, text, panel } = p;
+  const { c, muted, line, ease, group, box, dot, path, text, panel } = p;
   const draw = windows(p);
   const tiles = slugs.map((slug) => {
     const img = new Image();
@@ -84,7 +84,9 @@ export function scene(canvas: HTMLCanvasElement, slugs: string[], validated: num
     box(78, 34, 484, 39, [15, 15, 0, 0], '#f5f7fa');
     ['#f08775', '#efc36d', '#76bc9e'].forEach((color, i) => dot(97 + i * 15, 54, 4.6, color));
     text(example.source, 145, 59, 13, 550, muted);
-    text(example.name, 320, 60, 17, 710, ink, 'center');
+    const titleStart = 145 + c.measureText(example.source).width + 16;
+    c.font = '710 17px "Inter Variable", sans-serif';
+    text(example.name, Math.max(titleStart, 320 - c.measureText(example.name).width / 2), 60, 17, 710);
     text(example.id, 546, 59, 13, 550, muted, 'right');
     path('M78 73H562', line, 1.3);
     c.translate(78, 73);

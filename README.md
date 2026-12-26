@@ -14,9 +14,16 @@ live in [src/lib/results.ts](src/lib/results.ts).
 The leaderboard, heatmap and website details use the five models in Table 3.
 The leaderboard averages website scores with equal weight. Solved and Almost always use
 the test pass rate. The minimum endpoint count applies to the leaderboard and directory.
-The heatmap keeps the report's full website order. Select a heatmap cell or a
-column in Websites to inspect the website and compare all five models. Select
-a metric in the dialog to sort the scores. Closing it preserves the filters.
+The heatmap keeps the report's full website order. In Websites, choose a domain
+and select a column to compare the five models on the current metric. Open
+**Full details** to see all metrics and sort by a column. On small screens,
+selecting a website opens these details directly. The same dialog opens from
+the heatmap. Closing it preserves the filters.
+
+The expansion tracker counts released websites from the report. Update the target
+and the number of additional websites under test development in
+[ExpansionProgress](src/components/Websites.tsx). The tracker does not add
+unreleased websites to any chart or score calculation.
 
 The Websites matrix follows Figure 2. Shading shows each language’s fraction of
 the website’s reported code bytes. Domain percentages use the full set of
@@ -61,6 +68,13 @@ npm run preview
 
 The build writes the static site to `dist/`. Preview uses the same project path as development.
 
+## Introduction video
+
+**Watch intro** scrolls to the player beside About. Selecting its preview opens the same
+view. The FAQ scrolls independently while the video plays, and the player stays open
+after playback ends. **Exit video** restores the preview and resets playback.
+When replacing `public/intro.mp4`, refresh the still in `public/intro-poster.png` too.
+
 ## Hero animation
 
 The browser draws the walkthrough on a canvas. Each cycle visits ten websites
@@ -68,10 +82,13 @@ in random order, returning to a fixed overview of the full benchmark between tes
 Choose a test below the animation to jump to a specific example. With reduced motion
 enabled, the walkthrough opens on a static result and waits for Play.
 
-[The example list](src/lib/walkthrough/cases.ts) records the group, EFG node and
-three check counts for nine passing reference tests. The Postmill example uses the
-Gemini reconstruction from the report. The [miniature windows](src/lib/walkthrough/windows.ts)
-replay selected actions with illustrative text and artwork. The overview uses the
+[The example list](src/lib/walkthrough/cases.ts) features two reconstructions per
+model. Each card shows the passed and total checks for one test, not a site average.
+For the nine group-based examples, use the model's main evaluation and look up the
+displayed group and EFG node in `score.json` under `per_node`. Postmill uses the
+report's Gemini case study. These examples illustrate a range of outcomes and are
+not a representative sample. The [miniature windows](src/lib/walkthrough/windows.ts)
+illustrate the recorded actions and outcomes with simplified text and artwork. The overview uses the
 report's Figure 1 thumbnails in `public/sites/`, named by website slug.
 
 After building, run `npx playwright install chromium` once and then

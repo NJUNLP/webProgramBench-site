@@ -71,7 +71,7 @@ export default function Heatmap({ metric, setMetric, inspect }: Props) {
                       <td key={site.slug}>
                         <button
                           aria-label={detail}
-                          onPointerEnter={() => setTip(detail)}
+                          onPointerMove={() => setTip(detail)}
                           onFocus={() => setTip(detail)}
                           onClick={() => inspect(site)}
                           style={{ background: shade(value), color: value >= textCrossover ? '#fff' : '#000' }}

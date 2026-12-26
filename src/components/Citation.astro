@@ -12,9 +12,16 @@ import { paper } from '../data/analysis.json';
     </button>
   </div>
   <h3>{paper.title}</h3>
-  <p>{paper.authors}</p>
+  <p class="authors">
+    {paper.authors.map(({ name, marks }, index) => (
+      <><span>{name}<sup>{marks}</sup></span>{index < paper.authors.length - 1 && ', '}</>
+    ))}
+  </p>
   <p class="note">
-    {paper.affiliations} · {paper.date}
+    {Object.entries(paper.authorNotes).map(([mark, label]) => (
+      <span><sup>{mark}</sup> {label}</span>
+    ))}
+    <time datetime={paper.date}>{paper.date}</time>
   </p>
   <p class="contact">
     {paper.contact.split(', ').map((email) => (
@@ -46,10 +53,25 @@ import { paper } from '../data/analysis.json';
     line-height: 1.7;
     margin-top: 6px;
   }
+  .note,
   .contact {
     display: flex;
     gap: 6px 20px;
     flex-wrap: wrap;
+  }
+  .authors {
+    text-wrap: balance;
+  }
+  .authors span {
+    white-space: nowrap;
+  }
+  sup {
+    color: var(--accent);
+    font-weight: 650;
+    line-height: 0;
+    margin-left: 0.08em;
+  }
+  .contact {
     color: var(--accent);
     font-size: 0.84rem;
   }

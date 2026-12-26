@@ -3,7 +3,6 @@ import ArrowDown from '@lucide/astro/icons/arrow-down';
 import FileText from '@lucide/astro/icons/file-text';
 import GitBranch from '@lucide/astro/icons/git-branch';
 import Play from '@lucide/astro/icons/play';
-import X from '@lucide/astro/icons/x';
 import Globe from '@lucide/astro/icons/globe';
 import Layers from '@lucide/astro/icons/layers';
 import ListChecks from '@lucide/astro/icons/list-checks';
@@ -11,6 +10,7 @@ import ScanLine from '@lucide/astro/icons/scan-line';
 import Layout from '../layouts/Layout.astro';
 import News from '../components/News.astro';
 import Walkthrough from '../components/Walkthrough.astro';
+import About from '../components/About.astro';
 import Results from '../components/Results';
 import Citation from '../components/Citation.astro';
 import report from '../data/analysis.json';
@@ -41,7 +41,7 @@ const stats = [
             <a class="btn primary" href="#results">
               Leaderboard <ArrowDown size={17} />
             </a>
-            <button class="btn" type="button" id="watch-intro" aria-haspopup="dialog" aria-controls="intro">
+            <button class="btn" type="button" id="watch-intro" aria-controls="intro" aria-expanded="false">
               <Play size={16} fill="currentColor" /> Watch intro
             </button>
             <a class="btn" href="https://openreview.net/forum?id=RKsIvqqtT8" target="_blank" rel="noopener noreferrer">
@@ -58,25 +58,6 @@ const stats = [
       </div>
     </div>
   </div>
-  <dialog id="intro" aria-label="webProgramBench introduction">
-    <div class="video-heading">
-      <span class="wordmark">
-        <span>web</span>ProgramBench
-      </span>
-      <button class="btn" type="button" autofocus>
-        <X size={17} /> Exit video
-      </button>
-    </div>
-    <video
-      src={import.meta.env.BASE_URL + '/intro.mp4'}
-      controls
-      playsinline
-      preload="none"
-      width="1920"
-      height="1080"
-      aria-label="Introduction to webProgramBench"
-    ></video>
-  </dialog>
   <div class="below-hero">
     <div class="stats">
       <div class="wrap">
@@ -93,182 +74,15 @@ const stats = [
     </div>
     <div class="wrap">
       <News />
-      <Results client:load />
+      <Results client:load>
+        <About />
+      </Results>
       <Citation />
     </div>
   </div>
 </Layout>
 
-<script>
-  const trigger = document.querySelector<HTMLButtonElement>('#watch-intro')!;
-  const dialog = document.querySelector<HTMLDialogElement>('#intro')!;
-  const exit = dialog.querySelector('button')!;
-  const video = dialog.querySelector('video')!;
-  const title = document.querySelector<HTMLElement>('.hero h1')!;
-  const videoTitle = dialog.querySelector<HTMLElement>('.wordmark')!;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let motions: Animation[] = [];
-  let closing = false;
-
-  function enter() {
-    dialog.showModal();
-    // Start with the click so browsers can play the original audio.
-    video.play().catch(() => {
-      // Native playback controls remain available if autoplay is blocked.
-      if (dialog.open && !closing) video.focus();
-    });
-    if (reduced.matches) return;
-    const from = title.getBoundingClientRect();
-    const to = videoTitle.getBoundingClientRect();
-    const start = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`;
-    function move(element: Element, frames: Keyframe[], duration: number, delay = 0) {
-      motions.push(
-        element.animate(frames, {
-          duration,
-          delay,
-          fill: 'both',
-          easing: 'cubic-bezier(.4, 0, .18, 1)',
-        }),
-      );
-    }
-    // Keep layout and scroll position intact while the page clears the stage.
-    move(
-      document.querySelector('header')!,
-      [
-        { transform: 'none', opacity: 1 },
-        { transform: 'translateY(-100vh)', opacity: 0 },
-      ],
-      420,
-    );
-    move(
-      document.querySelector('.description')!,
-      [
-        { transform: 'none', opacity: 1 },
-        { transform: 'translateY(-36px)', opacity: 0 },
-      ],
-      210,
-    );
-    move(
-      document.querySelector('.visual')!,
-      [
-        { transform: 'none', opacity: 1 },
-        { transform: 'translateX(16%) scale(.72)', opacity: 0 },
-      ],
-      220,
-    );
-    move(
-      document.querySelector('.below-hero')!,
-      [
-        { transform: 'none', opacity: 1 },
-        { transform: 'translateY(100vh)', opacity: 1 },
-      ],
-      480,
-    );
-    move(videoTitle, [{ transform: start }, { transform: 'none' }], 510);
-    move(
-      video,
-      [
-        { transform: 'translateY(20px) scale(.94)', opacity: 0 },
-        { transform: 'none', opacity: 1 },
-      ],
-      340,
-      190,
-    );
-    move(exit, [{ opacity: 0 }, { opacity: 1 }], 200, 200);
-  }
-
-  async function leave() {
-    if (!dialog.open || closing) return;
-    closing = true;
-    video.pause();
-    if (!reduced.matches) {
-      for (const animation of motions) animation.reverse();
-      await Promise.allSettled(motions.map((animation) => animation.finished));
-    }
-    for (const animation of motions) animation.cancel();
-    motions = [];
-    dialog.close();
-    video.currentTime = 0;
-    trigger.focus({ preventScroll: true });
-    closing = false;
-  }
-  trigger.addEventListener('click', enter);
-  exit.addEventListener('click', leave);
-  video.addEventListener('ended', leave);
-  dialog.addEventListener('cancel', (event) => {
-    event.preventDefault();
-    leave();
-  });
-</script>
-
 <style>
-  :global(html:has(#intro[open])) {
-    overflow: hidden;
-  }
-  :global(body:has(#intro[open]) header),
-  :global(body:has(#intro[open]) footer),
-  .hero:has(+ dialog[open]) :is(h1, .description, .visual),
-  dialog[open] + .below-hero {
-    opacity: 0;
-  }
-  dialog {
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    width: min(1180px, 92vw, (100dvh - 92px) * 16 / 9);
-    max-width: none;
-    max-height: none;
-    border: 0;
-    height: 100dvh;
-    padding: 54px 0 0;
-    background: transparent;
-    color: var(--ink);
-    overflow: visible;
-  }
-  dialog[open] {
-    display: flex;
-    align-items: center;
-  }
-  dialog::backdrop {
-    background: transparent;
-  }
-  .video-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: absolute;
-    inset: clamp(10px, 3.2dvh, 28px) 0 auto;
-  }
-  .video-heading .wordmark {
-    font-size: clamp(1rem, 3vw, 1.65rem);
-    transform-origin: top left;
-  }
-  video {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    background: #10131a;
-    border-radius: 14px;
-    box-shadow:
-      0 14px 48px #121d351c,
-      0 0 0 1px #121d3510;
-  }
-  @media (max-width: 500px), (max-height: 480px) {
-    .video-heading .btn {
-      padding-inline: 8px;
-      font-size: 0.8rem;
-      min-height: 34px;
-      gap: 5px;
-    }
-    dialog {
-      padding-top: 42px;
-      width: min(92vw, (100dvh - 68px) * 16 / 9);
-    }
-    video {
-      border-radius: 8px;
-    }
-  }
   .hero {
     --accent: #6944af;
     --line: #cbbce4;
@@ -285,14 +99,6 @@ const stats = [
     background:
       radial-gradient(ellipse at 76% 44%, #d9c7fa 0%, transparent 58%),
       linear-gradient(115deg, #faf7ff, #ede6fc 62%, #f4eeff);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .hero::before {
-      transition: opacity 290ms ease;
-    }
-  }
-  .hero:has(+ dialog[open])::before {
-    opacity: 0;
   }
   .actions .primary:hover {
     background: #52328e;

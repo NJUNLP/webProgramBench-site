@@ -73,7 +73,7 @@ export default function Pareto() {
                   <span>{axis === 'tokens' && i ? (i * step) / 1000 + 'k' : number(i * step)}</span>
                 </div>
               ))}
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <svg key={axis} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                 <polyline
                   vectorEffect="non-scaling-stroke"
                   points={frontier.map((p) => x(p[axis]) + ',' + y(p.passRate)).join(' ')}
@@ -122,7 +122,9 @@ export default function Pareto() {
                   <img src={modelIcon(p)} alt="" width="18" height="18" />
                   {p.label}
                 </span>
-                <span>{format(p[axis])}</span>
+                <span className="effort-value" key={axis}>
+                  {format(p[axis])}
+                </span>
                 <strong>{p.passRate.toFixed(2)}%</strong>
               </button>
             ))}

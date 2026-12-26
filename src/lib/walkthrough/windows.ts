@@ -4,63 +4,6 @@ import type { Example } from './cases';
 // The windows illustrate recorded interactions. Names and sample content are fictional.
 export function windows(p: Paint) {
   const { c, ink, muted, line, coral, clamp, ease, group, box, dot, path, text } = p;
-  function postmill(t: number) {
-    c.translate(-78, -73);
-    const click = ease((t - 3.3) / 0.16) - ease((t - 3.46) / 0.17);
-    const sent = ease((t - 3.65) / 0.45);
-    // A small landscape thumbnail accompanies the sample post.
-    group(() => {
-      box(99, 91, 67, 59, 8, '#d9eff8');
-      c.clip();
-      dot(148, 105, 7, '#f5bb6b');
-      path('M89 142L118 105L156 145Z', '#458677', 1, '#458677');
-      path('M108 156L141 116L179 152Z', '#246461', 1, '#246461');
-      path('M99 136Q124 130 166 143V151H99Z', '#72aba0', 1, '#72aba0');
-    });
-    text('Weekend hiking trails', 181, 116, 22, 670);
-    text('f / outdoors', 181, 140, 15, 560, muted);
-    group(() => {
-      c.translate(0, -8 * sent);
-      const message = 'The ridge trail is my favorite.';
-      const typed = message.slice(0, Math.floor(message.length * clamp((t - 0.45) / 1.75)));
-      box(99, 167, 442, 51, 8, '#fff', t < 0.45 ? '#ced8e2' : '#6392c9');
-      text(typed || 'Add a comment…', 114, 199, 18, 450, typed ? ink : muted);
-      if (t > 0.4 && t < 2.45 && (t < 2.22 || t % 1 < 0.6)) {
-        const x = 116 + c.measureText(typed).width;
-        path('M' + x + ' 181v21', '#245b94', 1.5);
-      }
-      box(
-        420 + click * 2,
-        229 + click * 1.5,
-        121 - click * 4,
-        36 - click * 3,
-        8,
-        click > 0.4 ? '#9b3729' : coral,
-      );
-      text('Comment', 480, 253, 16, 620, 'white', 'center');
-    }, 1 - sent);
-    group(() => {
-      c.translate(0, 12 * (1 - sent));
-      path('M99 167H541', line, 1);
-      dot(122, 217, 22, '#dbeae5');
-      dot(122, 211, 7, '#438478');
-      path('M109 230Q110 220 122 220T135 230Z', '#438478', 1, '#438478');
-      text('You', 158, 207, 17, 670);
-      text('just now', 201, 207, 15, 450, muted);
-      text('The ridge trail is my favorite.', 158, 234, 18, 460);
-      path('M516 199h13v19l-6.5-5-6.5 5Z', muted, 1.8);
-    }, sent);
-    const move = ease((t - 2.22) / 1.04);
-    group(
-      () => {
-        c.translate(150 + 355 * move, 192 + 58 * move + 5 * click);
-        c.rotate(-0.16);
-        path('M0 0L2 31L10 24L16 37L23 34L17 21L28 21Z', '#fff', 2.2, ink);
-      },
-      1 - ease((t - 3.65) / 0.32) - ease((t - 0.28) / 0.2) + ease((t - 2.12) / 0.24),
-    );
-  }
-
   const white = '#fff',
     blue = '#2267c8',
     teal = '#0a9188',
@@ -169,6 +112,64 @@ export function windows(p: Paint) {
       );
     });
   }
+  function postmill(t: number) {
+    const red = '#c00';
+    const sent = ease((t - 3.55) / 0.5);
+    const message = 'The ridge trail is my favorite.';
+
+    // Postmill's compact navigation and submission filters.
+    box(0, 0, 484, 40, 0, red);
+    path('M31 20l9-8 9 8M34 18v9h4v-6h4v6h4v-9l-6-5Z', white, 2, white);
+    path('M125 18a6 6 0 1 0-12 0a6 6 0 1 0 12 0M124 23l5 5', white, 3);
+    box(193, 13, 18, 14, 2, white);
+    path('M193 15l9 6 9-6', red, 1.5);
+    path('M282 13v14M275 20h14', white, 3.5);
+    dot(363, 15, 4.4, white);
+    path('M355 27q0-7 8-7t8 7Z', white, 1, white);
+    path('M436 14h16m-16 6h16m-16 6h16', white, 2.6);
+    box(0, 37, 81, 3, 0, white);
+    for (const [x, w] of [
+      [14, 229],
+      [255, 215],
+    ]) {
+      box(x, 49, w, 29, 0, '#efefef');
+      box(x, 76, w, 2, 0, '#ccc');
+    }
+    box(133, 75, 110, 3, 0, red);
+    text('Submissions', 25, 69, 15, 540);
+    text('Comments', 144, 69, 15, 660);
+    path('M267 58h12l-5 6v5l-2-1v-4Z', ink, 1, ink);
+    text('Subscribed', 286, 69, 15);
+    text('Hot', 419, 69, 15);
+    path('M374 62h8l-4 4ZM406 62l4-4 4 4ZM406 65h8l-4 4ZM451 62h8l-4 4Z', ink, 1, ink);
+
+    path('M16 96l6-6 6 6m-6-5v9', '#ee8a12', 3);
+    text('0', 22, 116, 16, 700, ink, 'center');
+    path('M16 124l6 6 6-6m-6 5v-9', '#999', 3);
+    landscape(42, 88, 65, 45, 0);
+    text('Weekend hiking trails', 120, 105, 20, 630);
+    text('Submitted by Alex in outdoors', 120, 127, 14, 500, muted);
+    text(sent > 0.5 ? '1 comment' : '0 comments', 467, 127, 14, 680, red, 'right');
+
+    group(() => {
+      c.translate(0, -6 * sent);
+      box(15, 147, 333, 46, 4, white, t < 0.4 ? line : '#6598c2');
+      if (t < 0.4) text('Add a comment…', 26, 176, 17, 450, muted);
+      else type((t - 0.4) / 1.9, message, 26, 176, 17);
+      button(359, 147, 110, 'Comment', t > 3.32 ? '#940000' : red, 46);
+    }, 1 - sent);
+    group(() => {
+      c.translate(0, 10 * (1 - sent));
+      path('M15 143H469', line, 1);
+      path('M32 155V190H44', line, 2);
+      text('You', 55, 165, 16, 680, red);
+      text('just now', 94, 165, 14, 460, muted);
+      text(message, 55, 190, 17);
+      path('M445 157h13v18l-6.5-5-6.5 5Z', muted, 1.8);
+    }, sent);
+    pointer(t, [0, 97, 145], [0.4, 45, 174], [2.35, 45, 174], [3.32, 434, 172]);
+  }
+
   function immich(t: number) {
     const open = ease((t - 1) / 0.55),
       liked = ease((t - 3.15) / 0.24);
@@ -207,10 +208,6 @@ export function windows(p: Paint) {
         });
         [11, 17, 23].forEach((y) => dot(466, y, 1.8, white));
         path('M28 104l-8 8 8 8M456 104l8 8-8 8', white, 2);
-        group(() => {
-          box(284, 42, 188, 37, 8, white);
-          text('Added to favorites', 378, 66, 16, 600, ink, 'center');
-        }, liked);
       }, open);
     }
     pointer(t, [0, 99, 151], [1, 232, 133], [1.6, 232, 133], [2.88, 430, 19], [3.15, 430, 19]);
@@ -218,7 +215,7 @@ export function windows(p: Paint) {
 
   function bagisto(t: number) {
     const navy = '#090d3b',
-      applied = ease((t - 3.14) / 0.36);
+      rejected = ease((t - 3.14) / 0.36);
     path('M17 15L26 29L37 10', '#ffad18', 5);
     path('M25 12L29 18L36 8', navy, 3);
     text('Velocity', 45, 27, 18, 760, navy);
@@ -237,28 +234,16 @@ export function windows(p: Paint) {
     text('Cart Summary', 250, 68, 19, 680, navy);
     text('Subtotal', 250, 100, 15, 490);
     text('$189.99', 465, 100, 15, 620, navy, 'right');
-    group(() => {
-      text('Apply Coupon', 250, 131, 15, 550, navy);
-      box(250, 143, 123, 39, 6, white, '#95a2bb');
-      type((t - 0.37) / 1.42, 'GUEST-10', 259, 168, 16);
-      button(380, 143, 85, 'Apply', navy, 39);
-    }, 1 - applied);
-    group(() => {
-      text('Discount', 250, 126, 15, 560, coral);
-      text('−$10.00', 465, 126, 15, 640, coral, 'right');
-      text('Coupon Applied', 250, 152, 14, 570);
-      box(374, 134, 92, 24, 12, '#def6ec');
-      text('GUEST-10', 420, 151, 14, 660, '#057859', 'center');
-      path('M250 166H465', line, 1);
-      text('Grand Total', 250, 190, 16, 670);
-      text('$179.99', 465, 190, 17, 730, navy, 'right');
-    }, applied);
-    pointer(t, [0, 296, 162], [1.9, 296, 162], [3.1, 437, 163]);
+    text('Apply Coupon', 250, 125, 15, 550, navy);
+    box(250, 135, 123, 35, 6, white, rejected ? coral : '#95a2bb');
+    type((t - 0.37) / 1.42, 'GUEST-10', 259, 158, 16);
+    button(380, 135, 85, 'Apply', navy, 35);
+    group(() => text('Coupon code is invalid.', 250, 192, 15, 590, coral), rejected);
+    pointer(t, [0, 296, 162], [1.9, 296, 162], [3.1, 437, 154]);
   }
 
   function baserow(t: number) {
-    const menu = ease((t - 1) / 0.22),
-      removed = ease((t - 3) / 0.48);
+    const menu = ease((t - 0.48) / 0.2) - ease((t - 1.35) / 0.2);
     [0, 1, 2].forEach((i) => box(16, 10 + i * 7, 20 - i * 4, 5, 1, ['#2889ed', '#38bfa4', '#ffb44b'][i]));
     text('Baserow', 44, 28, 17, 710);
     text('Grid 1     ⌄', 159, 28, 15, 620, blue);
@@ -266,49 +251,42 @@ export function windows(p: Paint) {
     box(0, 41, 484, 33, 0, pale);
     const cols = [0, 46, 235, 380];
     ['#', 'Name', 'Status', 'Active'].forEach((s, i) => text(s, cols[i] + 15, 63, 14, 610, muted));
-    const selected = t > 0.68 && t < 3.05;
-    const rows = ['Design notes', 'Temporary row', 'Roadmap'];
-    rows.forEach((s, i) =>
-      group(
-        () => {
-          const y = 74 + 39 * i - (i === 2 ? 39 * removed : 0);
-          if (i === 1 && selected) box(0, y, 484, 39, 0, '#ebf3ff');
-          text(String(i === 2 && removed === 1 ? 2 : i + 1), 16, y + 25, 14, 520, muted);
-          text(s, 61, y + 25, 16, 530);
-          box(249, y + 7, 93, 25, 13, ['#def4ee', '#fff0d2', '#e4e9ff'][i]);
-          text(
-            ['Ready', 'Draft', 'Review'][i],
-            295,
-            y + 25,
-            14,
-            600,
-            ['#056857', '#885013', '#3e4c99'][i],
-            'center',
-          );
-          box(416, y + 11, 17, 17, 3, i !== 1 ? blue : white, i !== 1 ? blue : line);
-          if (i !== 1) path('M420 ' + (y + 19) + 'l3 4 6-7', white);
-          path('M0 ' + (y + 39) + 'h484', line, 1);
-        },
-        i === 1 ? 1 - removed : 1,
-      ),
-    );
-    cols.slice(1).forEach((x) => path('M' + x + ' 41V' + (191 - 39 * removed), line, 1));
+    // The replica returned three blank names. The target row could not be deleted.
+    for (let i = 0; i < 3; i++) {
+      const y = 74 + 39 * i;
+      text(String(i + 1), 16, y + 25, 14, 520, muted);
+      box(416, y + 11, 17, 17, 3, white, line);
+      path('M0 ' + (y + 39) + 'h484', line, 1);
+    }
+    cols.slice(1).forEach((x) => path('M' + x + ' 41V191', line, 1));
+    group(() => {
+      box(149, 36, 140, 70, 6, white, line);
+      text('Views', 161, 56, 13, 550, muted);
+      box(155, 63, 128, 35, 4, '#ebf3ff');
+      text('Grid 1', 165, 86, 15, 600, blue);
+    }, menu);
     group(
       () => {
-        box(173, 72, 156, 112, 7, white, '#c8d4e2');
-        text('Edit row', 189, 98, 15, 520);
-        text('Duplicate row', 189, 131, 15, 520);
-        if (t > 2.4) box(179, 144, 144, 33, 5, '#fff2ed');
-        text('Delete row', 189, 166, 15, 620, coral);
+        box(46, 74, 189, 117, 2, '#c74f3410', coral);
+        box(245, 115, 214, 36, 6, ink);
+        text('“Temporary row” not found', 352, 138, 14, 560, white, 'center');
       },
-      menu * (1 - removed),
+      ease((t - 3.18) / 0.4),
     );
-    group(() => button(283, 164, 183, 'Restore deleted row'), removed);
-    pointer(t, [0, 316, 94], [1, 156, 131], [1.35, 156, 131], [2.94, 254, 160]);
+    if (t < 0.98) pointer(t, [0, 88, 51], [0.48, 211, 23]);
+    else pointer(t - 0.98, [0, 211, 23], [0.36, 195, 80]);
+    group(
+      () => {
+        const y = 94 + 39 * ease((t - 1.9) / 0.4) + 39 * ease((t - 2.5) / 0.4);
+        box(46, y - 19, 189, 38, 2, '#ebf3ff', blue);
+      },
+      ease((t - 1.58) / 0.28) - ease((t - 3.1) / 0.25),
+    );
   }
+
   function ckan(t: number) {
     const sea = '#005d77',
-      follow = t > 1.22 && t < 3.3;
+      follow = t > 3.2;
     box(0, 0, 484, 210, 0, '#f3f4f5');
     box(0, 0, 484, 43, 0, sea);
     box(15, 11, 22, 22, 3, white);
@@ -322,14 +300,22 @@ export function windows(p: Paint) {
     text('Followers', 27, 84, 15, 550, muted);
     text(follow ? '1' : '0', 27, 120, 30, 660);
     button(25, 145, 106, follow ? '− Unfollow' : '+ Follow', follow ? '#bd3928' : '#317133');
-    text('Air Quality Monitoring', 169, 86, 20, 700);
-    text('Data and Resources', 169, 119, 16, 630, sea);
-    path('M169 130H455', line, 1);
-    box(169, 144, 42, 30, 4, '#e8973f');
-    text('CSV', 190, 164, 14, 690, white, 'center');
-    text('Stations.csv', 222, 164, 15, 540);
-    button(367, 144, 87, 'Explore', sea);
-    pointer(t, [0, 238, 100], [1.18, 80, 160], [1.64, 80, 160], [2.25, 110, 123], [3.23, 82, 162]);
+    text('Air Quality Monitoring', 169, 85, 20, 700);
+    text('Datasets', 170, 117, 15, 550, muted);
+    text('Members', 260, 117, 15, 650, sea);
+    path('M169 128H455', line, 1);
+    const members = ease((t - 1.15) / 0.3);
+    box(166 + members * 89, 126, 78, 3, 1, sea);
+    group(() => text('Monitoring stations', 170, 168, 16, 560), 1 - members);
+    group(() => {
+      dot(186, 161, 16, '#dbf1f5');
+      dot(186, 157, 5, sea);
+      path('M178 170q8-15 16 0Z', sea, 1, sea);
+      text('wcs_owner', 212, 167, 16, 600);
+      text('Admin', 451, 167, 14, 570, muted, 'right');
+    }, members);
+    if (t < 1.7) pointer(t, [0, 238, 100], [1.15, 290, 111]);
+    else pointer(t - 1.7, [0, 290, 111], [1.48, 82, 162]);
   }
 
   function freescout(t: number) {
@@ -344,7 +330,7 @@ export function windows(p: Paint) {
     box(0, 36, 126, 174, 0, '#f5f9fc');
     text('Support', 14, 63, 16, 710);
     ['Unassigned', 'Mine', 'Drafts', 'Assigned'].forEach((s, i) => {
-      const active = i === (sent ? 0 : 2);
+      const active = i === (sent ? 1 : 2);
       if (active) box(6, 74 + i * 30, 114, 28, 14, '#dceefb');
       text(s, 14, 94 + i * 30, 15, active ? 660 : 490, active ? sky : muted);
     });
@@ -370,7 +356,7 @@ export function windows(p: Paint) {
   }
 
   function ghostfolio(t: number) {
-    const saved = ease((t - 3.22) / 0.32);
+    const suggestion = ease((t - 1.6) / 0.34);
     path('M15 29V18a10 10 0 0 1 20 0V29l-5-3-5 3-5-3Z', ink, 1.5, ink);
     dot(22, 18, 1.6, white);
     dot(29, 18, 1.6, white);
@@ -383,28 +369,15 @@ export function windows(p: Paint) {
       text(s, 17, 75 + 34 * i, 15, i === 2 ? 710 : 500, i === 2 ? '#08736b' : muted);
     });
     text('Watchlist', 134, 73, 21, 690);
+    text('Add Bitcoin from CoinGecko', 134, 104, 15, 570, muted);
+    box(134, 116, 320, 36, 5, white, teal);
+    type((t - 0.25) / 1.35, 'bitcoin', 145, 140);
     group(() => {
-      text('Add asset to watchlist', 134, 104, 15, 570, muted);
-      box(134, 116, 320, 36, 5, white, teal);
-      type((t - 0.25) / 1.15, 'GROW', 145, 140);
-      group(
-        () => {
-          text('GROW   ·   USD', 146, 180, 15, 610);
-          button(376, 160, 78, 'Save', '#04786f');
-        },
-        ease((t - 1.1) / 0.4),
-      );
-    }, 1 - saved);
-    group(() => {
-      text('Symbol', 134, 110, 14, 570, muted);
-      text('Last price', 289, 110, 14, 570, muted, 'right');
-      text('Change', 456, 110, 14, 570, muted, 'right');
-      path('M134 122H456M134 169H456', line, 1);
-      text('GROW', 134, 151, 16, 680);
-      text('$24.50', 289, 151, 16, 540, ink, 'right');
-      path('M302 155l15-8 8 4 12-14 10 7 20-10', teal, 2.5);
-      text('+2.14%', 456, 151, 16, 640, '#068379', 'right');
-    }, saved);
+      text('Bitcoin', 135, 182, 16, 640);
+      text('BTC · USD · YAHOO', 205, 182, 14, 520, t > 2.45 ? coral : muted);
+    }, suggestion);
+    // The required CoinGecko suggestion never appeared and Save stayed disabled.
+    button(376, 160, 78, 'Save', '#a4adb8');
     pointer(t, [0, 191, 136], [1.46, 191, 136], [2.14, 211, 176], [2.41, 211, 176], [3.17, 422, 175]);
   }
 
@@ -422,8 +395,8 @@ export function windows(p: Paint) {
       if (i === 3) box(7, 139, 119, 29, 5, '#433d71');
       text(s, 16, 68 + 30 * i, 15, 540, i === 3 ? white : '#d3d3e4');
     });
-    text(cloned ? 'Edit Invoice' : 'INV-0042', 150, 34, 20, 690);
-    button(342, 11, 127, cloned ? 'Save Invoice' : 'Send Invoice', purple);
+    text(cloned ? 'INV-0043' : 'INV-0042', 150, 34, 20, 690);
+    button(342, 11, 127, 'Send Invoice', purple);
     box(150, 54, 319, 140, 6, white, line);
     text('Northwind Supply', 163, 82, 16, 700, purple);
     text(cloned ? 'INV-0043' : 'INV-0042', 455, 82, 15, 580, ink, 'right');

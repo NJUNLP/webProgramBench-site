@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, Search } from 'lucide-react';
-import { sites, domains } from '../data/analysis.json';
+import { sites } from '../data/analysis.json';
 import { type Metric, modelIcon, type Site, metricKeys, metrics, ranking, percent } from '../lib/results';
+import { useRowMotion } from '../lib/useRowMotion';
 import Pareto from './Pareto';
-import { LanguageMatrix, WebsiteDialog, websiteLanguages } from './Websites';
+import { WebsiteExplorer, WebsiteDialog } from './Websites';
 import Heatmap from './Heatmap';
 import '../styles/results.css';
 
 function Leaderboard({ selected, metric }: { selected: Site[]; metric: Metric }) {
+  const body = useRowMotion();
   const rows = ranking(selected, metric);
   return (
     <div className="scroll">
@@ -25,7 +27,7 @@ function Leaderboard({ selected, metric }: { selected: Site[]; metric: Metric })
             <th>Sites</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody ref={body}>
           {rows.map(({ model, mean, solved, almost, n }, i) => (
             <tr key={model.id}>
               <td>
@@ -74,21 +76,30 @@ function Range({ min, change }: { min: number; change: (value: number) => void }
   );
 }
 
-export default function Results() {
+export default function Results({ children }: { children: ReactNode }) {
   const [pareto, setPareto] = useState(false);
+  const view = useRef<HTMLDivElement>(null);
+  const previousHeight = useRef(0);
+  function changeView(next: boolean) {
+    if (pareto === next) return;
+    previousHeight.current = view.current!.getBoundingClientRect().height;
+    setPareto(next);
+  }
+
+  useLayoutEffect(() => {
+    if (!previousHeight.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const element = view.current!;
+    for (const animation of element.getAnimations()) animation.cancel();
+    element.animate([{ height: previousHeight.current + 'px' }, { height: element.offsetHeight + 'px' }], {
+      duration: 320,
+      easing: 'cubic-bezier(.2,.75,.22,1)',
+    });
+  }, [pareto]);
   const [metric, setMetric] = useState<Metric>('pass');
   const [min, setMin] = useState(0);
   const [query, setQuery] = useState('');
-  const [domain, setDomain] = useState('');
   const [target, inspect] = useState<Site | null>(null);
   const selected = sites.filter((s) => s.endpoints >= min);
-  const matches = (s: Site) =>
-    (!domain || domain === s.domain) &&
-    [s.display, s.slug, s.domain, s.frontend, s.backend, s.desc, ...websiteLanguages(s)]
-      .join(' ')
-      .toLowerCase()
-      .includes(query.trim().toLowerCase());
-  const filtered = selected.filter(matches);
 
   return (
     <>
@@ -96,40 +107,43 @@ export default function Results() {
         <div className="heading">
           <h2>Leaderboard</h2>
           <div className="switch" role="group" aria-label="Leaderboard view">
-            <button aria-pressed={!pareto} onClick={() => setPareto(false)}>
+            <button aria-pressed={!pareto} onClick={() => changeView(false)}>
               Table
             </button>
-            <button aria-pressed={pareto} onClick={() => setPareto(true)}>
+            <button aria-pressed={pareto} onClick={() => changeView(true)}>
               Pareto
             </button>
           </div>
         </div>
-        {pareto ? (
-          <Pareto />
-        ) : (
-          <>
-            <div className="panel">
-              <div className="toolbar">
-                <div className="metrics" role="group" aria-label="Ranking metric">
-                  {metricKeys.map((key) => (
-                    <button key={key} aria-pressed={key === metric} onClick={() => setMetric(key)}>
-                      {metrics[key]}
-                    </button>
-                  ))}
+        <div ref={view} className="ranking-view">
+          {pareto ? (
+            <Pareto />
+          ) : (
+            <>
+              <div className="panel">
+                <div className="toolbar">
+                  <div className="metrics" role="group" aria-label="Ranking metric">
+                    {metricKeys.map((key) => (
+                      <button key={key} aria-pressed={key === metric} onClick={() => setMetric(key)}>
+                        {metrics[key]}
+                      </button>
+                    ))}
+                  </div>
+                  <Range min={min} change={setMin} />
                 </div>
-                <Range min={min} change={setMin} />
+                <Leaderboard selected={selected} metric={metric} />
               </div>
-              <Leaderboard selected={selected} metric={metric} />
-            </div>
-            <p className="note" aria-live="polite">
-              Each of the {selected.length} selected websites has equal weight. <strong>Solved</strong>{' '}
-              means 100% of tests passed. <strong>Almost</strong> includes every site at or above 95%,
-              including solved sites.
-            </p>
-          </>
-        )}
+              <p className="note" aria-live="polite">
+                Each of the {selected.length} selected websites has equal weight. <strong>Solved</strong>{' '}
+                means 100% of tests passed. <strong>Almost</strong> includes every site at or above 95%,
+                including solved sites.
+              </p>
+            </>
+          )}
+        </div>
       </section>
       <Heatmap metric={metric} setMetric={setMetric} inspect={inspect} />
+      {children}
       <section className="section" id="sites">
         <div className="heading">
           <h2>Websites</h2>
@@ -144,42 +158,19 @@ export default function Results() {
                 onChange={(e) => setQuery(e.target.value)}
               />
             </label>
-            <select aria-label="Domain" value={domain} onChange={(e) => setDomain(e.target.value)}>
-              <option value="">All domains</option>
-              {domains.map((d) => (
-                <option key={d.label} value={d.label}>
-                  {d.label} ({d.count})
-                </option>
-              ))}
-            </select>
             <Range min={min} change={setMin} />
           </div>
         </div>
-        {(min > 0 || query || domain) && (
-          <div className="site-matches">
-            <span aria-live="polite">
-              {filtered.length
-                ? filtered.length + ' of ' + sites.length + ' websites'
-                : 'No matching websites'}
-            </span>
-            <button
-              className="btn"
-              onClick={() => {
-                setMin(0);
-                setDomain('');
-                setQuery('');
-              }}
-            >
-              Clear filters
-            </button>
-            {filtered.map((s) => (
-              <button className="btn" aria-haspopup="dialog" key={s.slug} onClick={() => inspect(s)}>
-                {s.display}
-              </button>
-            ))}
-          </div>
-        )}
-        <LanguageMatrix filtered={filtered} inspect={inspect} />
+        <WebsiteExplorer
+          selected={selected}
+          query={query}
+          metric={metric}
+          inspect={inspect}
+          clear={() => {
+            setMin(0);
+            setQuery('');
+          }}
+        />
       </section>
       {target && <WebsiteDialog site={target} metric={metric} dismiss={() => inspect(null)} />}
     </>

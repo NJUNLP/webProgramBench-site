@@ -15,6 +15,7 @@
   color: #a0569c;
 }
 :root {
+  --ease-out: cubic-bezier(0.2, 0.75, 0.22, 1);
   --ink: #18192f;
   --muted: #555e74;
   --light: #646d83;
@@ -209,5 +210,86 @@ tbody tr:hover {
   }
   .intro {
     font-size: 0.9rem;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .hero h1,
+  .description > h2,
+  .description > p,
+  .actions,
+  .visual {
+    animation: rise-in 460ms var(--ease-out) backwards;
+  }
+  .description > h2 {
+    animation-delay: 50ms;
+  }
+  .description > p,
+  .visual {
+    animation-delay: 100ms;
+  }
+  .actions {
+    animation-delay: 150ms;
+  }
+  .in-view > .heading,
+  #news.in-view,
+  .stats.in-view .stat {
+    animation: rise-in 360ms var(--ease-out) backwards;
+  }
+  .stats .stat:nth-child(2) {
+    animation-delay: 45ms;
+  }
+  .stats .stat:nth-child(3) {
+    animation-delay: 90ms;
+  }
+  .stats .stat:nth-child(4) {
+    animation-delay: 135ms;
+  }
+  .btn,
+  #playback,
+  #next-example {
+    transition:
+      translate 170ms var(--ease-out),
+      scale 130ms,
+      box-shadow 170ms,
+      background-color 170ms,
+      border-color 170ms;
+  }
+  .btn:active,
+  #playback:active,
+  #next-example:active {
+    scale: 0.965;
+  }
+  select,
+  input[type='search'] {
+    transition:
+      border-color 180ms,
+      box-shadow 180ms;
+  }
+  select:focus-visible,
+  input[type='search']:focus-visible {
+    box-shadow: 0 0 0 4px #8164b512;
+  }
+  @media (hover: hover) {
+    .btn:hover,
+    #playback:hover,
+    #next-example:hover {
+      translate: 0 -2px;
+      box-shadow: 0 5px 13px #31234e15;
+    }
   }
 }

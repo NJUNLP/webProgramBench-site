@@ -58,6 +58,10 @@
   text-align: center;
   width: 64px;
 }
+.ranking tbody {
+  /* Changing the heatmap metric reorders these rows above the viewport. */
+  overflow-anchor: none;
+}
 .ranking tbody th {
   font-size: 0.94rem;
   font-weight: 620;
@@ -273,5 +277,73 @@ tr:first-child .plot div div {
     min-width: 0;
     font-size: 0.8rem;
     padding: 0 6px;
+  }
+}
+
+.ranking-view {
+  overflow: clip;
+}
+@keyframes fill-score {
+  from {
+    scale: 0 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .switch {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    position: relative;
+    isolation: isolate;
+  }
+  .switch::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 4px auto 4px 4px;
+    width: calc((100% - 11px) / 2);
+    background: white;
+    border-radius: 7px;
+    box-shadow: 0 1px 4px #16183422;
+    transition: translate 250ms var(--ease-out);
+  }
+  .switch:has(button:last-child[aria-pressed='true'])::before {
+    translate: calc(100% + 3px) 0;
+  }
+  .switch button[aria-pressed='true'] {
+    background: transparent;
+    box-shadow: none;
+  }
+  .switch button,
+  .metrics button,
+  .ranking tbody tr,
+  .ranking td span {
+    transition:
+      background-color 180ms,
+      color 180ms;
+  }
+  .ranking-view > .panel,
+  .ranking-view > .note {
+    animation: rise-in 270ms var(--ease-out);
+  }
+  .plot div div {
+    transform-origin: left;
+    transition:
+      width 360ms var(--ease-out),
+      background-color 250ms;
+  }
+  #results.in-view .plot div div {
+    animation: fill-score 480ms var(--ease-out);
+  }
+  #heatmap.in-view .matrix {
+    animation: fade-in 340ms ease-out;
+  }
+  .matrix td button {
+    transition:
+      background-color 230ms ease-out,
+      scale 140ms var(--ease-out);
+  }
+  .matrix button:is(:hover, :focus-visible) {
+    position: relative;
+    scale: 1.09;
   }
 }

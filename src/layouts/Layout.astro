@@ -10,6 +10,8 @@ const links = [
   ['news', 'News'],
   ['results', 'Leaderboard'],
   ['heatmap', 'Heatmap'],
+  ['about', 'About'],
+  ['faq', 'FAQ'],
   ['sites', 'Websites'],
 ];
 const icon = `${import.meta.env.BASE_URL}/brand/njunlp.svg`;
@@ -76,7 +78,7 @@ const icon = `${import.meta.env.BASE_URL}/brand/njunlp.svg`;
     </footer>
     <script>
       const menu = document.querySelector('#menu')!;
-      const nav = document.querySelector('#sections')!;
+      const nav = document.querySelector<HTMLElement>('#sections')!;
       function toggle(open: boolean) {
         menu.setAttribute('aria-expanded', String(open));
         nav.classList.toggle('open', open);
@@ -92,17 +94,34 @@ const icon = `${import.meta.env.BASE_URL}/brand/njunlp.svg`;
         }
       });
       const links = Array.from(nav.querySelectorAll('a'));
+      const sections = links.map((link) => document.querySelector(link.hash)!);
+      let current: HTMLAnchorElement | undefined;
+      function moveIndicator() {
+        if (!current) return;
+        nav.style.setProperty('--offset', current.offsetLeft + 'px');
+        nav.style.setProperty('--length', current.offsetWidth + 'px');
+      }
       function markSection() {
-        const current = links.findLast(
-          (link) => document.querySelector(link.hash)!.getBoundingClientRect().top <= 130,
-        );
-        for (const link of links) {
-          if (current === link) link.setAttribute('aria-current', 'location');
-          else link.removeAttribute('aria-current');
-        }
+        const next = links[sections.findLastIndex((section) => section.getBoundingClientRect().top <= 130)];
+        if (next === current) return;
+        current?.removeAttribute('aria-current');
+        current = next;
+        current?.setAttribute('aria-current', 'location');
+        moveIndicator();
       }
       markSection();
+      new ResizeObserver(moveIndicator).observe(nav);
       document.addEventListener('scroll', markSection, { passive: true });
+
+      const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+      const reveal = new IntersectionObserver((entries, observer) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          if (motion.matches) entry.target.classList.add('in-view');
+        }
+      });
+      document.querySelectorAll('.stats, #news, #results, #heatmap, #sites, #citation').forEach((element) => reveal.observe(element));
     </script>
   </body>
 </html>
@@ -136,9 +155,39 @@ const icon = `${import.meta.env.BASE_URL}/brand/njunlp.svg`;
     letter-spacing: -0.048em;
   }
   nav {
+    position: relative;
     gap: clamp(18px, 2.4vw, 40px);
     margin-left: auto;
     margin-right: 15px;
+  }
+  nav::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -10px;
+    width: var(--length, 0);
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform: translateX(var(--offset, 0));
+    opacity: 0;
+  }
+  nav:has([aria-current])::after {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    nav::after {
+      transition: transform 270ms var(--ease-out), width 240ms var(--ease-out), opacity 140ms;
+    }
+    nav a, footer a {
+      transition: color 160ms;
+    }
+    footer a :global(svg) {
+      transition: translate 180ms var(--ease-out);
+    }
+    footer a:hover :global(svg) {
+      translate: 0 -3px;
+    }
   }
   nav a,
   footer a {
@@ -178,7 +227,7 @@ const icon = `${import.meta.env.BASE_URL}/brand/njunlp.svg`;
     position: absolute;
     clip-path: inset(50%);
   }
-  @media (max-width: 870px) {
+  @media (max-width: 940px) {
     .header-inner {
       gap: 14px;
       height: 62px;
@@ -204,8 +253,24 @@ const icon = `${import.meta.env.BASE_URL}/brand/njunlp.svg`;
       background: white;
       box-shadow: 0 12px 20px #22204411;
     }
+    nav::after { display: none; }
     nav.open {
       display: grid;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      nav {
+        opacity: 0;
+        translate: 0 -10px;
+        transition: opacity 170ms, translate 210ms var(--ease-out), display 210ms allow-discrete;
+      }
+      nav.open {
+        opacity: 1;
+        translate: 0;
+        @starting-style {
+          opacity: 0;
+          translate: 0 -10px;
+        }
+      }
     }
   }
   @media (max-width: 390px) {
