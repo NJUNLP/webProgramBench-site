@@ -16,6 +16,24 @@ const links = [
   ['sites', 'Websites'],
 ];
 const icon = `${import.meta.env.BASE_URL}brand/njunlp.svg`;
+const siteTitle = 'webProgramBench — Evaluating full-stack web reconstruction';
+const siteDescription =
+  'Explore webProgramBench. Compare coding agents across live web applications with tests of the interface, service logic, and persistent data.';
+const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
+const ogImageUrl = Astro.site
+  ? new URL(`${import.meta.env.BASE_URL}og-image.png`, Astro.site).toString()
+  : undefined;
+const datasetJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: 'webProgramBench',
+  description: siteDescription,
+  url: canonicalUrl ?? 'https://webprogrambench.com/',
+  creator: [
+    { '@type': 'Organization', name: 'Nanjing University' },
+    { '@type': 'Organization', name: 'SenseTime' },
+  ],
+});
 ---
 
 <!doctype html>
@@ -23,10 +41,7 @@ const icon = `${import.meta.env.BASE_URL}brand/njunlp.svg`;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Explore webProgramBench. Compare coding agents across live web applications with tests of the interface, service logic, and persistent data."
-    />
+    <meta name="description" content={siteDescription} />
     <link
       rel="preload"
       href={wordmarkFont}
@@ -35,8 +50,21 @@ const icon = `${import.meta.env.BASE_URL}brand/njunlp.svg`;
       crossorigin="anonymous"
     />
     <link rel="icon" href={icon} />
-    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
-    <title>webProgramBench — Evaluating full-stack web reconstruction</title>
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="webProgramBench" />
+    <meta property="og:title" content={siteTitle} />
+    <meta property="og:description" content={siteDescription} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={siteTitle} />
+    <meta name="twitter:description" content={siteDescription} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    <script type="application/ld+json" set:html={datasetJsonLd} />
+    <title>{siteTitle}</title>
   </head>
   <body id="top">
     <a class="skip" href="#results">
