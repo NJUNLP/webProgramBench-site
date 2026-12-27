@@ -15,7 +15,9 @@ const links = [
   ['faq', 'FAQ'],
   ['sites', 'Websites'],
 ];
-const icon = `${import.meta.env.BASE_URL}brand/njunlp.svg`;
+const faviconIco = `${import.meta.env.BASE_URL}favicon.ico`;
+const faviconSvg = `${import.meta.env.BASE_URL}favicon.svg`;
+const appleTouchIcon = `${import.meta.env.BASE_URL}apple-touch-icon.png`;
 const siteTitle = 'webProgramBench — Evaluating full-stack web reconstruction';
 const siteDescription =
   'Explore webProgramBench. Compare coding agents across live web applications with tests of the interface, service logic, and persistent data.';
@@ -49,7 +51,9 @@ const datasetJsonLd = JSON.stringify({
       type="font/woff2"
       crossorigin="anonymous"
     />
-    <link rel="icon" href={icon} />
+    <link rel="icon" href={faviconIco} sizes="any" />
+    <link rel="icon" href={faviconSvg} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={appleTouchIcon} />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="webProgramBench" />
