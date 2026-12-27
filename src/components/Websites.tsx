@@ -30,7 +30,7 @@ function shareLabel(share: number) {
 }
 
 function LanguageIcon({ lang }: { lang: Language }) {
-  const src = import.meta.env.BASE_URL + '/languages/' + lang.icon + '.svg';
+  const src = import.meta.env.BASE_URL + 'languages/' + lang.icon + '.svg';
   if (!lang.color || lang.icon === 'javascript')
     return <img src={src} alt="" width="16" height="16" style={{ background: lang.color }} />;
   return <i className="lang-icon" style={{ maskImage: 'url(' + src + ')', background: lang.color }} />;
@@ -225,7 +225,7 @@ function SiteSummary({ site, metric, inspect }: DetailsProps) {
         <img
           className="summary-image"
           key={site.slug}
-          src={import.meta.env.BASE_URL + '/sites/' + site.slug + '.jpg'}
+          src={import.meta.env.BASE_URL + 'sites/' + site.slug + '.jpg'}
           alt=""
           width="432"
           height="160"
@@ -394,7 +394,7 @@ export function WebsiteDialog({
         </header>
         <div className="site-overview">
           <img
-            src={import.meta.env.BASE_URL + '/sites/' + site.slug + '.jpg'}
+            src={import.meta.env.BASE_URL + 'sites/' + site.slug + '.jpg'}
             alt=""
             width="432"
             height="160"

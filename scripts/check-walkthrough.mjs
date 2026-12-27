@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const server = await preview({ server: { host: '127.0.0.1', port: 0 } });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 const errors = [];
-const url = 'http://127.0.0.1:' + server.port + '/webProgramBench-site/';
+const url = 'http://127.0.0.1:' + server.port + '/';
 try {
   const siteImages = new Set();
   const page = await browser.newPage({ viewport: { width: 1440, height: 825 } });

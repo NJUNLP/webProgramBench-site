@@ -16,7 +16,7 @@ export const percent = (value: number) => (value * 100).toFixed(2) + '%';
 export const number = (value: number) => value.toLocaleString('en-US');
 
 export const modelIcon = (model: Model) =>
-  import.meta.env.BASE_URL + '/brand/' + model.id.split('-')[0] + '.png';
+  import.meta.env.BASE_URL + 'brand/' + model.id.split('-')[0] + '.png';
 
 type Result = Record<Metric, number> & { passed: number; total: number };
 type Row = [string, string, string, number, number, number, number, number, number, number];

@@ -52,7 +52,7 @@ npm ci
 npm run dev
 ```
 
-Open [the local site](http://localhost:4321/webProgramBench-site/). The path is case-sensitive.
+Open [the local site](http://localhost:4321/).
 
 - Add routes in `src/pages/` and shared page structure in `src/layouts/`.
 - Put interactive components in `src/components/`. Use an Astro client directive only when the component needs browser-side JavaScript.
@@ -105,10 +105,12 @@ The title uses the report's Space Grotesk subset under the
 redrawing of the [organization avatar](https://github.com/NJUNLP), and the
 SenseTime logo uses the report's English artwork.
 
-## GitHub Pages
+## Static hosting
 
-In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.
-The [Pages workflow](.github/workflows/pages.yml) builds and deploys on pushes to
-`main` and supports manual runs. The target URL is
-[https://njunlp.github.io/webProgramBench-site/](https://njunlp.github.io/webProgramBench-site/).
-Keep `site` and `base` in `astro.config.mjs` aligned with the organization and repository name.
+Run `npm ci` and `npm run build` on the build machine. To include a canonical URL,
+set `SITE_URL` to the public origin when building, for example
+`SITE_URL=https://bench.example.org npm run build`.
+
+Serve the contents of `dist/` at the domain root with a static web server such as
+Nginx or Caddy. Keep the directory structure intact and enable HTTP range requests
+for video seeking. The server needs no Node.js process, API or database.

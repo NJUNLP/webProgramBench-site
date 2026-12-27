@@ -8,7 +8,7 @@ export function scene(canvas: HTMLCanvasElement, slugs: string[], validated: num
   const draw = windows(p);
   const tiles = slugs.map((slug) => {
     const img = new Image();
-    img.src = import.meta.env.BASE_URL + '/sites/' + slug + '.jpg';
+    img.src = import.meta.env.BASE_URL + 'sites/' + slug + '.jpg';
     return img;
   });
   const layers = [
