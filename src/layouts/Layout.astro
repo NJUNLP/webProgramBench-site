@@ -2,6 +2,7 @@
 import '@fontsource-variable/inter/index.css';
 import '@fontsource-variable/jetbrains-mono/index.css';
 import '../styles/global.css';
+import wordmarkFont from '../assets/SpaceGrotesk-700.woff2?url';
 import ArrowUp from '@lucide/astro/icons/arrow-up';
 import Menu from '@lucide/astro/icons/menu';
 import Quote from '@lucide/astro/icons/quote';
@@ -28,7 +29,7 @@ const icon = `${import.meta.env.BASE_URL}/brand/njunlp.svg`;
     />
     <link
       rel="preload"
-      href={import.meta.env.BASE_URL + '/fonts/SpaceGrotesk-700.woff2'}
+      href={wordmarkFont}
       as="font"
       type="font/woff2"
       crossorigin="anonymous"

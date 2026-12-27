@@ -73,7 +73,13 @@ The build writes the static site to `dist/`. Preview uses the same project path 
 **Watch intro** scrolls to the player beside About. Selecting its preview opens the same
 view. The FAQ scrolls independently while the video plays, and the player stays open
 after playback ends. **Exit video** restores the preview and resets playback.
-When replacing `public/intro.mp4`, refresh the still in `public/intro-poster.png` too.
+When replacing `public/intro.mp4`, refresh the preview and player poster with a frame
+that works with a centered play button. The current title card
+is at 00:16.67. To extract it with FFmpeg, run
+
+```sh
+ffmpeg -y -ss 16.666667 -i public/intro.mp4 -frames:v 1 -vf scale=1440:810:flags=lanczos -c:v libwebp -quality 92 public/intro-poster.webp
+```
 
 ## Hero animation
 

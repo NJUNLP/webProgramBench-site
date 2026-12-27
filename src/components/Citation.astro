@@ -35,14 +35,31 @@ import { paper } from '../data/analysis.json';
   const label = copy.querySelector('span')!;
   const bib = document.getElementById('bib')!;
   let reset: number;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(bib.textContent!);
-      label.textContent = 'Copied';
-    } catch {
-      window.getSelection()?.selectAllChildren(bib);
-      label.textContent = 'Selected for copying';
+  async function copyBibTeX() {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(bib.textContent!);
+        return true;
+      } catch {
+        // Some browsers allow a user-initiated copy even when clipboard access is denied.
+      }
     }
+
+    // HTTP previews on a LAN do not expose the Clipboard API.
+    const selection = window.getSelection();
+    if (!selection) return false;
+    selection.selectAllChildren(bib);
+    try {
+      if (!document.execCommand('copy')) return false;
+      selection.removeAllRanges();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  copy.addEventListener('click', async () => {
+    label.textContent = (await copyBibTeX()) ? 'Copied' : 'Copy blocked';
     clearTimeout(reset);
     reset = window.setTimeout(() => (label.textContent = 'Copy BibTeX'), 2500);
   });
