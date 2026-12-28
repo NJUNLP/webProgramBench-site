@@ -1,5 +1,8 @@
 ---
 import Megaphone from '@lucide/astro/icons/megaphone';
+
+const repository = 'https://github.com/NJUNLP/webProgramBench';
+const imagesGuide = `${repository}/blob/main/docs/environment.md#prepare-the-docker-images`;
 ---
 
 <section id="news" aria-labelledby="news-title">
@@ -8,6 +11,12 @@ import Megaphone from '@lucide/astro/icons/megaphone';
     News
   </h2>
   <ul>
+    <li>
+      <time datetime="2026-12-28">Dec 28, 2026</time>
+      <span>
+        We open-sourced <a href={repository}>webProgramBench</a> and released <a href={imagesGuide}>Docker images</a> for 20 websites.
+      </span>
+    </li>
     <li>
       <time datetime="2026-12-17">Dec 17, 2026</time>
       <span>webProgramBench has been accepted at <strong>ICLR 2027</strong>!</span>
@@ -33,8 +42,17 @@ import Megaphone from '@lucide/astro/icons/megaphone';
     letter-spacing: -0.025em;
   }
   h2 :global(svg),
+  a,
   strong {
     color: var(--accent);
+  }
+  a {
+    font-weight: 600;
+    text-underline-offset: 0.18em;
+  }
+  a:hover,
+  a:focus-visible {
+    text-decoration: underline;
   }
   ul {
     margin: 0;
