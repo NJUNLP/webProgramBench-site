@@ -29,6 +29,9 @@ jobs:
           npm ci
           npm run check
           npm run build
+          # Keep cached copies of the original homepage playable.
+          cd dist
+          ln -s _astro/intro.*.mp4 intro.mp4
 
       - name: Setup SSH
         env:

@@ -3,6 +3,7 @@ import Plus from '@lucide/astro/icons/plus';
 import { meta } from '../data/analysis.json';
 import Play from '@lucide/astro/icons/play';
 import X from '@lucide/astro/icons/x';
+import introVideo from '../assets/intro.mp4?url';
 
 const introPoster = import.meta.env.BASE_URL + 'intro-poster.webp';
 
@@ -100,7 +101,7 @@ const questions = [
       </button>
       <video
         id="intro-video"
-        src={import.meta.env.BASE_URL + 'intro.mp4'}
+        src={introVideo}
         poster={introPoster}
         controls
         playsinline
