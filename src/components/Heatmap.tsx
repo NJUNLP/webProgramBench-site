@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { gradient, shade } from '../lib/colorScale';
-import { sites, heatmapOrder, models } from '../data/analysis.json';
-import { type Site, type Metric, metrics, metricKeys, percent, result } from '../lib/results';
+import { sites, heatmapOrder } from '../data/analysis.json';
+import { models, type Site, type Metric, metrics, metricKeys, percent, result } from '../lib/results';
 
 const ordered = heatmapOrder.map((slug) => sites.find((s) => s.slug === slug)!);
 // Black and white have equal contrast at this point on the shared purple scale.

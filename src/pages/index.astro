@@ -13,12 +13,13 @@ import Walkthrough from '../components/Walkthrough.astro';
 import About from '../components/About.astro';
 import Results from '../components/Results';
 import Citation from '../components/Citation.astro';
+import { models } from '../lib/results';
 import report from '../data/analysis.json';
 
 const { meta } = report;
 const stats = [
   { icon: Globe, number: meta.sites, label: 'Websites' },
-  { icon: Layers, number: report.models.length, label: 'Models' },
+  { icon: Layers, number: models.length, label: 'Models' },
   { icon: ListChecks, number: meta.validatedTests, label: 'Validated tests' },
   { icon: ScanLine, number: meta.requiredAssertions, label: 'Assertions' },
 ];

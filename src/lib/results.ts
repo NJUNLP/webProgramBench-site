@@ -1,6 +1,13 @@
 import report from '../data/analysis.json';
 import data from '../data/data.json';
 
+// Paper figures use the original cohort. Live rankings include subsequent releases.
+export const models = [
+  ...report.models,
+  { id: 'glm-5.4', label: 'GLM-5.4 High' },
+  { id: 'glm-5.2', label: 'GLM-5.2' },
+];
+
 export const metrics = {
   pass: 'Pass rate',
   cross: 'Cross-layer',
@@ -31,7 +38,7 @@ export function result(site: Site, model: Model) {
 }
 
 export function ranking(sites: Site[], metric: Metric) {
-  return report.models
+  return models
     .map((model) => {
       const rows = sites.map((site) => result(site, model)).filter((row) => row !== undefined);
       const mean = rows.length ? rows.reduce((sum, row) => sum + row[metric], 0) / rows.length : null;

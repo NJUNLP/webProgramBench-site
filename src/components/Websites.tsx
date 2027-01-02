@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, Expand, X } from 'lucide-react';
-import { sites, models } from '../data/analysis.json';
+import { sites } from '../data/analysis.json';
 import { groups, languages, bytes } from '../data/language-matrix.json';
 import {
+  models,
   type Site,
   type Metric,
   modelIcon,
